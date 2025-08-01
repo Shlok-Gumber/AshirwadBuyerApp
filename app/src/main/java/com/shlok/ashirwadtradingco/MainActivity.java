@@ -8,31 +8,88 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+
+import java.io.IOException;
+import java.lang.reflect.Type;
 import java.util.List;
 import java.util.Set;
 
+import okhttp3.Call;
+import okhttp3.Callback;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
+
 public class MainActivity extends AppCompatActivity {
 
+    private static final String TAG = "MainActivity";
     private RecyclerView recyclerView;
     private ProductAdapter adapter;
-    private List<Product> catalog;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Log.d(TAG, "onCreate started");
         setContentView(R.layout.activity_main);
-
-        catalog = CatalogLoader.loadCatalog(this);
 
         recyclerView = findViewById(R.id.recyclerView);
         recyclerView.setLayoutManager(new GridLayoutManager(this, 2));
-        adapter = new ProductAdapter(catalog); // pass product list
-        recyclerView.setAdapter(adapter);
+        Log.d(TAG, "RecyclerView and LayoutManager set");
 
-        findViewById(R.id.submitButton).setOnClickListener(v -> {
-            Set<Integer> selected = adapter.getSelectedPositions();
-            Toast.makeText(this, "Selected " + selected.size() + " item(s)", Toast.LENGTH_SHORT).show();
+        String catalogUrl = "https://raw.githubusercontent.com/Shlok-Gumber/Ashirwad_Catalog/master/catalog.json";
 
+        OkHttpClient client = new OkHttpClient();
+
+        Request request = new Request.Builder()
+                .url(catalogUrl)
+                .build();
+
+        Log.d(TAG, "Starting catalog download from: " + catalogUrl);
+
+        client.newCall(request).enqueue(new Callback() {
+            @Override
+            public void onFailure(Call call, IOException e) {
+                Log.e(TAG, "Failed to download catalog.json", e);
+                runOnUiThread(() ->
+                        Toast.makeText(MainActivity.this, "Failed to load catalog", Toast.LENGTH_SHORT).show()
+                );
+            }
+
+            @Override
+            public void onResponse(Call call, Response response) throws IOException {
+                Log.d(TAG, "Catalog response received");
+
+                if (response.isSuccessful()) {
+                    String json = response.body().string();
+                    Log.d(TAG, "Catalog JSON: " + json.substring(0, Math.min(json.length(), 200))); // Log first 200 chars
+
+                    Gson gson = new Gson();
+                    Type listType = new TypeToken<List<Product>>() {}.getType();
+                    List<Product> productList = gson.fromJson(json, listType);
+                    Log.d(TAG, "Catalog parsed. Products count: " + productList.size());
+
+                    runOnUiThread(() -> {
+                        Log.d(TAG, "Updating UI with catalog data");
+                        adapter = new ProductAdapter(MainActivity.this, productList);
+                        recyclerView.setAdapter(adapter);
+                        Log.d(TAG, "Adapter set");
+
+                        findViewById(R.id.submitButton).setOnClickListener(v -> {
+                            Set<Integer> selected = adapter.getSelectedPositions();
+                            Log.d(TAG, "Submit clicked. Selected count: " + selected.size());
+                            Toast.makeText(MainActivity.this, "Selected " + selected.size() + " item(s)", Toast.LENGTH_SHORT).show();
+                        });
+                    });
+                } else {
+                    Log.e(TAG, "Catalog download failed. Response code: " + response.code());
+                    runOnUiThread(() ->
+                            Toast.makeText(MainActivity.this, "Error: " + response.code(), Toast.LENGTH_SHORT).show()
+                    );
+                }
+            }
         });
     }
 }

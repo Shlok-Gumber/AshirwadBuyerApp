@@ -1,9 +1,0 @@
-[
-  {
-    "name": "Fancy Vase",
-    "price": "450",
-    "description": "A handcrafted decorative vase with a glossy finish.",
-    "images": ["test_1", "test_2"],
-    "image": "test_1"
-  }
-]

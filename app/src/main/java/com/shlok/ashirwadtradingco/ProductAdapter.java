@@ -13,6 +13,9 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
 
+import com.bumptech.glide.Glide;
+
+import java.io.File;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -23,9 +26,9 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
     private final Set<Integer> selectedPositions = new HashSet<>();
     private final Context context;
 
-    public ProductAdapter(List<Product> productList) {
+    public ProductAdapter(Context context, List<Product> productList) {
         this.productList = productList;
-        this.context = null;
+        this.context = context;
     }
 
     public Set<Integer> getSelectedPositions() {
@@ -44,10 +47,10 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
     public void onBindViewHolder(@NonNull ProductAdapter.ViewHolder holder, int position) {
         Product product = productList.get(position);
 
-        int imageResId = holder.itemView.getContext().getResources().getIdentifier(
-                product.getImage(), "drawable", holder.itemView.getContext().getPackageName()
-        );
-        holder.imageView.setImageResource(imageResId);
+        Glide.with(context)
+                .load(product.getImages().get(0))
+                .into(holder.imageView);
+
         holder.nameText.setText(product.getName());
         holder.priceText.setText("₹" + product.getPrice());
 

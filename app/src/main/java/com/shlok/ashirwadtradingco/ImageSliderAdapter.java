@@ -1,51 +1,114 @@
 package com.shlok.ashirwadtradingco;
 
 import android.content.Context;
+import android.graphics.drawable.Drawable;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.engine.GlideException;
+import com.bumptech.glide.request.RequestListener;
+import com.bumptech.glide.request.target.Target;
 
 import java.util.List;
 
-public class ImageSliderAdapter extends RecyclerView.Adapter<ImageSliderAdapter.ViewHolder> {
+public class ImageSliderAdapter extends RecyclerView.Adapter<ImageSliderAdapter.ImageViewHolder> {
+    private final Context context;
+    private final List<String> imageNames;
 
-    private Context context;
-    private List<String> imageList;
-
-    public ImageSliderAdapter(Context context, List<String> imageList) {
+    public ImageSliderAdapter(Context context, List<String> imageNames) {
         this.context = context;
-        this.imageList = imageList;
+        this.imageNames = imageNames;
     }
 
     @NonNull
     @Override
-    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+    public ImageViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        // Make sure you're using the correct layout file name
         View view = LayoutInflater.from(context).inflate(R.layout.image_slider_item, parent, false);
-        return new ViewHolder(view);
+        return new ImageViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        String imageName = imageList.get(position);
-        int imageResId = context.getResources().getIdentifier(imageName, "drawable", context.getPackageName());
-        holder.imageView.setImageResource(imageResId);
+    public void onBindViewHolder(@NonNull ImageViewHolder holder, int position) {
+        String imageUrl = imageNames.get(position);
+
+        if (imageUrl == null || imageUrl.trim().isEmpty()) {
+            Log.e("ImageSliderAdapter", "Image URL is null or empty at position " + position);
+            return;
+        }
+
+        Log.d("ImageSliderAdapter", "Loading URL at position " + position + ": " + imageUrl);
+
+        // Clear any previous image to avoid flickering
+        holder.imageView.setImageDrawable(null);
+
+        Glide.with(context) // Use context instead of holder.imageView.getContext()
+                .load(imageUrl)
+                .centerCrop() // or .fitCenter() depending on your needs
+                .placeholder(android.R.drawable.ic_menu_gallery) // Add placeholder
+                .error(android.R.drawable.ic_dialog_alert) // Add error drawable
+                .listener(new RequestListener<Drawable>() {
+                    @Override
+                    public boolean onLoadFailed(@Nullable GlideException e, Object model,
+                                                Target<Drawable> target, boolean isFirstResource) {
+                        int currentPosition = holder.getAdapterPosition();
+                        if (currentPosition != RecyclerView.NO_POSITION) {
+                            Log.e("GLIDE_ERROR", "❌ Failed to load image at position " + currentPosition + ": " + imageUrl);
+                        } else {
+                            Log.e("GLIDE_ERROR", "❌ Failed to load image (position unknown): " + imageUrl);
+                        }
+                        if (e != null) {
+                            Log.e("GLIDE_ERROR", "Exception: " + e.getMessage());
+                            e.printStackTrace();
+                        }
+                        return false;
+                    }
+
+                    @Override
+                    public boolean onResourceReady(Drawable resource, Object model,
+                                                   Target<Drawable> target,
+                                                   com.bumptech.glide.load.DataSource dataSource,
+                                                   boolean isFirstResource) {
+                        int currentPosition = holder.getAdapterPosition();
+                        if (currentPosition != RecyclerView.NO_POSITION) {
+                            Log.d("GLIDE_SUCCESS", "✅ Successfully loaded image at position " + currentPosition + ": " + imageUrl);
+                        } else {
+                            Log.d("GLIDE_SUCCESS", "✅ Successfully loaded image (position unknown): " + imageUrl);
+                        }
+                        Log.d("GLIDE_SUCCESS", "Data source: " + dataSource.toString());
+                        return false;
+                    }
+                })
+                .into(holder.imageView);
     }
 
     @Override
     public int getItemCount() {
-        return imageList.size();
+        return imageNames != null ? imageNames.size() : 0;
     }
 
-    static class ViewHolder extends RecyclerView.ViewHolder {
+    static class ImageViewHolder extends RecyclerView.ViewHolder {
         ImageView imageView;
 
-        ViewHolder(View view) {
-            super(view);
-            imageView = view.findViewById(R.id.imageView);
+        ImageViewHolder(View itemView) {
+            super(itemView);
+            imageView = itemView.findViewById(R.id.imageView);
+
+            // Set some basic properties to ensure proper display
+            if (imageView != null) {
+                imageView.setAdjustViewBounds(true);
+                imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            } else {
+                Log.e("ImageSliderAdapter", "❌ ImageView not found in layout!");
+            }
         }
     }
 }
