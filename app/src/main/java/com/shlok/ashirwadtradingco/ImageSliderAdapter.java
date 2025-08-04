@@ -11,11 +11,14 @@ import android.widget.ImageView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.viewpager2.widget.ViewPager2;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
+
+import com.github.chrisbanes.photoview.PhotoView;
 
 import java.util.List;
 
@@ -50,11 +53,15 @@ public class ImageSliderAdapter extends RecyclerView.Adapter<ImageSliderAdapter.
         // Clear any previous image to avoid flickering
         holder.imageView.setImageDrawable(null);
 
-        Glide.with(context) // Use context instead of holder.imageView.getContext()
+        holder.imageView.setOnClickListener(v -> {
+            showZoomDialog(position);
+        });
+
+        Glide.with(context)
                 .load(imageUrl)
-                .centerCrop() // or .fitCenter() depending on your needs
-                .placeholder(android.R.drawable.ic_menu_gallery) // Add placeholder
-                .error(android.R.drawable.ic_dialog_alert) // Add error drawable
+                .fitCenter()
+                .placeholder(android.R.color.transparent) // <-- No placeholder icon
+                .error(android.R.color.transparent)       // <-- No error icon
                 .listener(new RequestListener<Drawable>() {
                     @Override
                     public boolean onLoadFailed(@Nullable GlideException e, Object model,
@@ -88,6 +95,7 @@ public class ImageSliderAdapter extends RecyclerView.Adapter<ImageSliderAdapter.
                     }
                 })
                 .into(holder.imageView);
+
     }
 
     @Override
@@ -105,10 +113,26 @@ public class ImageSliderAdapter extends RecyclerView.Adapter<ImageSliderAdapter.
             // Set some basic properties to ensure proper display
             if (imageView != null) {
                 imageView.setAdjustViewBounds(true);
-                imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);  // Change from CENTER_CROP
             } else {
                 Log.e("ImageSliderAdapter", "❌ ImageView not found in layout!");
             }
         }
     }
+
+    private void showZoomDialog(int startPosition) {
+        android.app.Dialog dialog = new android.app.Dialog(context, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        dialog.setContentView(R.layout.dialog_fullscreen_slider);
+        dialog.setCancelable(true);
+
+        ViewPager2 viewPager = dialog.findViewById(R.id.fullscreenViewPager);
+        FullscreenImageAdapter adapter = new FullscreenImageAdapter(context, imageNames);
+        viewPager.setAdapter(adapter);
+        viewPager.setCurrentItem(startPosition, false);
+
+        viewPager.setOnClickListener(v -> dialog.dismiss());
+
+        dialog.show();
+    }
+
 }
