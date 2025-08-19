@@ -6,6 +6,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -54,8 +55,13 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
         holder.nameText.setText(product.getName());
         holder.priceText.setText("₹" + product.getPrice());
 
-        boolean isSelected = selectedPositions.contains(position);
-        holder.overlay.setVisibility(isSelected ? View.VISIBLE : View.GONE);
+        holder.select.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                    if (isChecked) {
+                        selectedPositions.add(position);
+                    } else {
+                        selectedPositions.remove(position);
+                    }
+                });
 
         holder.itemView.setOnClickListener(v -> {
             showProductDialog(v.getContext(), productList.get(position));
@@ -73,6 +79,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
         View overlay;
         TextView nameText;
         TextView priceText;
+        CheckBox select;
 
         public ViewHolder(View itemView) {
             super(itemView);
@@ -80,6 +87,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
             overlay = itemView.findViewById(R.id.selectionOverlay);
             nameText = itemView.findViewById(R.id.productName);
             priceText = itemView.findViewById(R.id.productPrice);
+            select = itemView.findViewById(R.id.productSelect);
         }
     }
 

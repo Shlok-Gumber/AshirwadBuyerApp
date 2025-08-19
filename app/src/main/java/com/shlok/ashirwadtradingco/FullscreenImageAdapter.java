@@ -35,13 +35,9 @@ public class FullscreenImageAdapter extends RecyclerView.Adapter<FullscreenImage
         Glide.with(context)
                 .load(imageUrls.get(position))
                 .fitCenter()
-                .placeholder(android.R.drawable.ic_menu_gallery)
-                .error(android.R.drawable.ic_dialog_alert)
+                .placeholder(android.R.color.transparent)
+                .error(android.R.color.transparent)
                 .into(holder.photoView);
-
-        holder.photoView.setOnClickListener(v -> {
-            // Do nothing or allow dismiss via external logic
-        });
     }
 
     @Override

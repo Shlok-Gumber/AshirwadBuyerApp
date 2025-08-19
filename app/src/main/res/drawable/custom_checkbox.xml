@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Checked -->
+    <item android:state_checked="true">
+        <layer-list>
+            <!-- Green background -->
+            <item>
+                <shape android:shape="rectangle">
+                    <solid android:color="#4CAF50" />
+                    <corners android:radius="4dp"/>
+                </shape>
+            </item>
+            <!-- White checkmark -->
+            <item android:drawable="@drawable/ic_check_white"/>
+        </layer-list>
+    </item>
+
+    <!-- Unchecked -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/black" />
+            <stroke android:width="2dp" android:color="#FFFFFF"/> <!-- White outline -->
+            <corners android:radius="4dp"/>
+        </shape>
+    </item>
+
+</selector>

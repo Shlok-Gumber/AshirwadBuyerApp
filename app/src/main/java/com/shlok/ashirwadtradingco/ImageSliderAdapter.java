@@ -60,40 +60,8 @@ public class ImageSliderAdapter extends RecyclerView.Adapter<ImageSliderAdapter.
         Glide.with(context)
                 .load(imageUrl)
                 .fitCenter()
-                .placeholder(android.R.color.transparent) // <-- No placeholder icon
-                .error(android.R.color.transparent)       // <-- No error icon
-                .listener(new RequestListener<Drawable>() {
-                    @Override
-                    public boolean onLoadFailed(@Nullable GlideException e, Object model,
-                                                Target<Drawable> target, boolean isFirstResource) {
-                        int currentPosition = holder.getAdapterPosition();
-                        if (currentPosition != RecyclerView.NO_POSITION) {
-                            Log.e("GLIDE_ERROR", "❌ Failed to load image at position " + currentPosition + ": " + imageUrl);
-                        } else {
-                            Log.e("GLIDE_ERROR", "❌ Failed to load image (position unknown): " + imageUrl);
-                        }
-                        if (e != null) {
-                            Log.e("GLIDE_ERROR", "Exception: " + e.getMessage());
-                            e.printStackTrace();
-                        }
-                        return false;
-                    }
-
-                    @Override
-                    public boolean onResourceReady(Drawable resource, Object model,
-                                                   Target<Drawable> target,
-                                                   com.bumptech.glide.load.DataSource dataSource,
-                                                   boolean isFirstResource) {
-                        int currentPosition = holder.getAdapterPosition();
-                        if (currentPosition != RecyclerView.NO_POSITION) {
-                            Log.d("GLIDE_SUCCESS", "✅ Successfully loaded image at position " + currentPosition + ": " + imageUrl);
-                        } else {
-                            Log.d("GLIDE_SUCCESS", "✅ Successfully loaded image (position unknown): " + imageUrl);
-                        }
-                        Log.d("GLIDE_SUCCESS", "Data source: " + dataSource.toString());
-                        return false;
-                    }
-                })
+                .placeholder(android.R.color.transparent)
+                .error(android.R.color.transparent)
                 .into(holder.imageView);
 
     }
@@ -110,7 +78,6 @@ public class ImageSliderAdapter extends RecyclerView.Adapter<ImageSliderAdapter.
             super(itemView);
             imageView = itemView.findViewById(R.id.imageView);
 
-            // Set some basic properties to ensure proper display
             if (imageView != null) {
                 imageView.setAdjustViewBounds(true);
                 imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);  // Change from CENTER_CROP
