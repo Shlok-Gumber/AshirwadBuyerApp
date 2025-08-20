@@ -1,5 +1,6 @@
 package com.shlok.ashirwadtradingco;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.Toast;
@@ -14,6 +15,7 @@ import com.google.gson.reflect.TypeToken;
 
 import java.io.IOException;
 import java.lang.reflect.Type;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -78,7 +80,14 @@ public class MainActivity extends AppCompatActivity {
                         Log.d(TAG, "Adapter set");
 
                         findViewById(R.id.submitButton).setOnClickListener(v -> {
-
+                            List<Product> selectedItems = adapter.getSelectedProducts(); // implement in adapter
+                            if (selectedItems.isEmpty()) {
+                                Toast.makeText(MainActivity.this, "No items selected!", Toast.LENGTH_SHORT).show();
+                            } else {
+                                Intent intent = new Intent(MainActivity.this, OrderSummaryActivity.class);
+                                intent.putExtra("products", new ArrayList<>(selectedItems)); // ✅ send list
+                                startActivity(intent);
+                            }
                         });
                     });
                 } else {

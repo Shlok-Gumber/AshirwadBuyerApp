@@ -19,6 +19,7 @@ import androidx.viewpager2.widget.ViewPager2;
 import com.bumptech.glide.Glide;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -32,6 +33,14 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
     public ProductAdapter(Context context, List<Product> productList) {
         this.productList = productList;
         this.context = context;
+    }
+
+    public List<Product> getSelectedProducts() {
+        List<Product> selectedItems = new ArrayList<>();
+        for (int position : selectedPositions) {
+            selectedItems.add(productList.get(position));
+        }
+        return selectedItems;
     }
 
     @NonNull
@@ -53,10 +62,9 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
         holder.nameText.setText(product.getName());
         holder.priceText.setText("₹" + product.getPrice());
 
-        // Reset default state (important when reusing views)
         holder.quantityLayout.setVisibility(selectedPositions.contains(position) ? View.VISIBLE : View.GONE);
 
-        holder.select.setOnCheckedChangeListener(null); // clear old listener
+        holder.select.setOnCheckedChangeListener(null);
         holder.select.setChecked(selectedPositions.contains(position));
 
         holder.select.setOnCheckedChangeListener((buttonView, isChecked) -> {
@@ -69,12 +77,12 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
             }
         });
 
-        // Handle quantity buttons
         holder.btnMinus.setOnClickListener(v -> {
             int qty = Integer.parseInt(holder.quantityText.getText().toString());
             if (qty > 1) {
                 qty--;
                 holder.quantityText.setText(String.valueOf(qty));
+                product.setQuantity(qty);
             }
         });
 
@@ -82,9 +90,9 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
             int qty = Integer.parseInt(holder.quantityText.getText().toString());
             qty++;
             holder.quantityText.setText(String.valueOf(qty));
+            product.setQuantity(qty);
         });
 
-        // If user clicks on quantityText, allow manual input
         holder.quantityText.setOnClickListener(v -> {
             AlertDialog.Builder builder = new AlertDialog.Builder(context);
             builder.setTitle("Enter Quantity");
@@ -97,7 +105,9 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
             builder.setPositiveButton("OK", (dialog, which) -> {
                 String newQty = input.getText().toString().trim();
                 if (!newQty.isEmpty() && Integer.parseInt(newQty) > 0) {
-                    holder.quantityText.setText(newQty);
+                    int qty = Integer.parseInt(newQty);
+                    holder.quantityText.setText(String.valueOf(qty));
+                    product.setQuantity(qty);
                 }
             });
             builder.setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss());
