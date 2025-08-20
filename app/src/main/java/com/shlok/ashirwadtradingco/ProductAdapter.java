@@ -7,7 +7,9 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
+import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -32,10 +34,6 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
         this.context = context;
     }
 
-    public Set<Integer> getSelectedPositions() {
-        return selectedPositions;
-    }
-
     @NonNull
     @Override
     public ProductAdapter.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -55,19 +53,63 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
         holder.nameText.setText(product.getName());
         holder.priceText.setText("₹" + product.getPrice());
 
+        // Reset default state (important when reusing views)
+        holder.quantityLayout.setVisibility(selectedPositions.contains(position) ? View.VISIBLE : View.GONE);
+
+        holder.select.setOnCheckedChangeListener(null); // clear old listener
+        holder.select.setChecked(selectedPositions.contains(position));
+
         holder.select.setOnCheckedChangeListener((buttonView, isChecked) -> {
-                    if (isChecked) {
-                        selectedPositions.add(position);
-                    } else {
-                        selectedPositions.remove(position);
-                    }
-                });
+            if (isChecked) {
+                selectedPositions.add(position);
+                holder.quantityLayout.setVisibility(View.VISIBLE);
+            } else {
+                selectedPositions.remove(position);
+                holder.quantityLayout.setVisibility(View.GONE);
+            }
+        });
+
+        // Handle quantity buttons
+        holder.btnMinus.setOnClickListener(v -> {
+            int qty = Integer.parseInt(holder.quantityText.getText().toString());
+            if (qty > 1) {
+                qty--;
+                holder.quantityText.setText(String.valueOf(qty));
+            }
+        });
+
+        holder.btnPlus.setOnClickListener(v -> {
+            int qty = Integer.parseInt(holder.quantityText.getText().toString());
+            qty++;
+            holder.quantityText.setText(String.valueOf(qty));
+        });
+
+        // If user clicks on quantityText, allow manual input
+        holder.quantityText.setOnClickListener(v -> {
+            AlertDialog.Builder builder = new AlertDialog.Builder(context);
+            builder.setTitle("Enter Quantity");
+
+            final EditText input = new EditText(context);
+            input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+            input.setText(holder.quantityText.getText().toString());
+            builder.setView(input);
+
+            builder.setPositiveButton("OK", (dialog, which) -> {
+                String newQty = input.getText().toString().trim();
+                if (!newQty.isEmpty() && Integer.parseInt(newQty) > 0) {
+                    holder.quantityText.setText(newQty);
+                }
+            });
+            builder.setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss());
+
+            builder.show();
+        });
 
         holder.itemView.setOnClickListener(v -> {
             showProductDialog(v.getContext(), productList.get(position));
         });
-
     }
+
 
     @Override
     public int getItemCount() {
@@ -80,6 +122,8 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
         TextView nameText;
         TextView priceText;
         CheckBox select;
+        LinearLayout quantityLayout;
+        TextView btnMinus, btnPlus, quantityText;
 
         public ViewHolder(View itemView) {
             super(itemView);
@@ -88,6 +132,10 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
             nameText = itemView.findViewById(R.id.productName);
             priceText = itemView.findViewById(R.id.productPrice);
             select = itemView.findViewById(R.id.productSelect);
+            quantityLayout = itemView.findViewById(R.id.quantityLayout);
+            btnMinus = itemView.findViewById(R.id.btnMinus);
+            btnPlus = itemView.findViewById(R.id.btnPlus);
+            quantityText = itemView.findViewById(R.id.quantityText);
         }
     }
 

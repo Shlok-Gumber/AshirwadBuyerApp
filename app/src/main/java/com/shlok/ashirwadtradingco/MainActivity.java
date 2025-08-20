@@ -78,9 +78,7 @@ public class MainActivity extends AppCompatActivity {
                         Log.d(TAG, "Adapter set");
 
                         findViewById(R.id.submitButton).setOnClickListener(v -> {
-                            Set<Integer> selected = adapter.getSelectedPositions();
-                            Log.d(TAG, "Submit clicked. Selected count: " + selected.size());
-                            Toast.makeText(MainActivity.this, "Selected " + selected.size() + " item(s)", Toast.LENGTH_SHORT).show();
+
                         });
                     });
                 } else {
