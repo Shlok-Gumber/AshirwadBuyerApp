@@ -10,6 +10,8 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.google.firebase.FirebaseApp;
+import com.google.firebase.messaging.FirebaseMessaging;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 
@@ -36,6 +38,32 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         Log.d(TAG, "onCreate started");
         setContentView(R.layout.activity_main);
+
+        FirebaseApp.initializeApp(this);
+        Log.d(TAG, "Firebase initialized: " + (FirebaseApp.getApps(this).size() > 0));
+
+        FirebaseMessaging.getInstance().deleteToken()
+                .addOnCompleteListener(deleteTask -> {
+                    if (deleteTask.isSuccessful()) {
+                        Log.d(TAG, "Old FCM token deleted");
+
+                        // Now fetch a new token
+                        FirebaseMessaging.getInstance().getToken()
+                                .addOnCompleteListener(tokenTask -> {
+                                    Log.d(TAG, "Fetching new token...");
+                                    if (!tokenTask.isSuccessful()) {
+                                        Log.w(TAG, "Fetching FCM registration token failed", tokenTask.getException());
+                                        return;
+                                    }
+                                    String token = tokenTask.getResult();
+                                    Log.d(TAG, "✅ Device FCM Token: " + token);
+                                });
+
+                    } else {
+                        Log.w(TAG, "Failed to delete old token", deleteTask.getException());
+                    }
+                });
+
 
         recyclerView = findViewById(R.id.recyclerView);
         recyclerView.setLayoutManager(new GridLayoutManager(this, 2));

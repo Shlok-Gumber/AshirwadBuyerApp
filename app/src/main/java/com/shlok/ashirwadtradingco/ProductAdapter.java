@@ -61,35 +61,34 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
 
         holder.nameText.setText(product.getName());
         holder.priceText.setText("₹" + product.getPrice());
-
-        holder.quantityLayout.setVisibility(selectedPositions.contains(position) ? View.VISIBLE : View.GONE);
+        holder.quantityText.setText(product.getQuantity() + " " + product.getUnit());
 
         holder.select.setOnCheckedChangeListener(null);
         holder.select.setChecked(selectedPositions.contains(position));
+        holder.quantityLayout.setVisibility(selectedPositions.contains(position) ? View.VISIBLE : View.GONE);
 
         holder.select.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (isChecked) {
                 selectedPositions.add(position);
-                holder.quantityLayout.setVisibility(View.VISIBLE);
             } else {
                 selectedPositions.remove(position);
-                holder.quantityLayout.setVisibility(View.GONE);
             }
+            notifyItemChanged(position);
         });
 
         holder.btnMinus.setOnClickListener(v -> {
-            int qty = Integer.parseInt(holder.quantityText.getText().toString());
+            int qty = product.getQuantity();
             if (qty > 1) {
                 qty--;
-                holder.quantityText.setText(String.valueOf(qty));
+                holder.quantityText.setText(qty + " " + product.getUnit());
                 product.setQuantity(qty);
             }
         });
 
         holder.btnPlus.setOnClickListener(v -> {
-            int qty = Integer.parseInt(holder.quantityText.getText().toString());
+            int qty = product.getQuantity();
             qty++;
-            holder.quantityText.setText(String.valueOf(qty));
+            holder.quantityText.setText(qty + " " + product.getUnit());
             product.setQuantity(qty);
         });
 
@@ -99,14 +98,14 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
 
             final EditText input = new EditText(context);
             input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
-            input.setText(holder.quantityText.getText().toString());
+            input.setText(product.getQuantity());
             builder.setView(input);
 
             builder.setPositiveButton("OK", (dialog, which) -> {
                 String newQty = input.getText().toString().trim();
                 if (!newQty.isEmpty() && Integer.parseInt(newQty) > 0) {
                     int qty = Integer.parseInt(newQty);
-                    holder.quantityText.setText(String.valueOf(qty));
+                    holder.quantityText.setText(qty + " " + product.getUnit());
                     product.setQuantity(qty);
                 }
             });

@@ -8,13 +8,15 @@ public class Product implements Serializable {
     private int price;
     private String description;
     private List<String> images;
-    private int quantity;
+    private int quantity = 1;
+    private String unit;
 
     public String getName() { return name; }
     public int getPrice() { return price; }
     public String getDescription() { return description; }
     public List<String> getImages() { return images; }
     public int getQuantity() { return quantity; }
+    public String getUnit() { return unit; }
 
     public void setQuantity(int quantity) {
         this.quantity = quantity;
