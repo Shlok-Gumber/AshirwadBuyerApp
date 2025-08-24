@@ -1,16 +1,26 @@
 package com.shlok.ashirwadtradingco;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Button;
-import android.widget.LinearLayout;
+import android.widget.ImageView;
 import android.widget.TableLayout;
 import android.widget.TableRow;
 import android.widget.TextView;
-import android.widget.ImageView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.android.volley.Request;
+import com.android.volley.RequestQueue;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.Volley;
 import com.bumptech.glide.Glide;
+import com.google.firebase.firestore.FirebaseFirestore;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.util.List;
 
@@ -19,8 +29,8 @@ public class OrderSummaryActivity extends AppCompatActivity {
     private TableLayout tableLayout;
     private TextView totalText;
     private Button placeOrderBtn;
+    private List<Product> selectedProducts;
 
-    @SuppressWarnings("unchecked")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -30,8 +40,7 @@ public class OrderSummaryActivity extends AppCompatActivity {
         totalText = findViewById(R.id.totalText);
         placeOrderBtn = findViewById(R.id.placeOrderBtn);
 
-        List<Product> selectedProducts = (List<Product>) getIntent().getSerializableExtra("products");
-
+        selectedProducts = (List<Product>) getIntent().getSerializableExtra("products");
         double grandTotal = 0;
 
         if (selectedProducts != null) {
@@ -71,7 +80,76 @@ public class OrderSummaryActivity extends AppCompatActivity {
         totalText.setText("Grand Total: ₹" + grandTotal);
 
         placeOrderBtn.setOnClickListener(v -> {
-            // TODO: send order via FCM / API / store locally
+            FirebaseFirestore db = FirebaseFirestore.getInstance();
+            db.collection("fcmTokens").document("seller-e7aa7e2fd32ea142")
+                    .get()
+                    .addOnSuccessListener(documentSnapshot -> {
+                        if (documentSnapshot.exists()) {
+                            String sellerFcmToken = documentSnapshot.getString("token");
+                            if (sellerFcmToken != null && !sellerFcmToken.isEmpty()) {
+                                Log.d("FCM", "Seller Token: " + sellerFcmToken);
+                                sendOrderToServer(sellerFcmToken);
+                            } else {
+                                Log.e("FCM", "Seller token is missing!");
+                            }
+                        } else {
+                            Log.e("FCM", "Seller document not found!");
+                        }
+                    })
+                    .addOnFailureListener(e -> Log.e("FCM", "Error fetching token", e));
         });
+    }
+
+    private void sendOrderToServer(String sellerFcmToken) {
+        Toast.makeText(this, "Placing your order... Please wait.", Toast.LENGTH_LONG).show();
+
+        JSONArray orderItemsArray = new JSONArray();
+        if (selectedProducts != null) {
+            for (Product p : selectedProducts) {
+                JSONObject itemObj = new JSONObject();
+                try {
+                    itemObj.put("name", p.getName());
+                    itemObj.put("quantity", p.getQuantity());
+                } catch (JSONException e) {
+                    e.printStackTrace();
+                }
+                orderItemsArray.put(itemObj);
+            }
+        }
+
+        JSONObject jsonBody = new JSONObject();
+        try {
+            jsonBody.put("fcm_token", sellerFcmToken);
+            jsonBody.put("order_details", orderItemsArray);
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
+
+        String url = "https://ashirwad-trading-co-api.onrender.com/send-order";
+
+        RequestQueue queue = Volley.newRequestQueue(this);
+
+        JsonObjectRequest jsonObjectRequest = new JsonObjectRequest(Request.Method.POST, url, jsonBody,
+                response -> {
+                    Log.d("API", "Order sent: " + response.toString());
+                    Toast.makeText(this, "Order placed successfully!", Toast.LENGTH_LONG).show();
+                },
+                error -> {
+                    Log.e("API", "Error: " + error.toString());
+                    Toast.makeText(this, "Failed to place order. Please try again.", Toast.LENGTH_LONG).show();
+                }) {
+            @Override
+            public String getBodyContentType() {
+                return "application/json";
+            }
+        };
+
+        jsonObjectRequest.setRetryPolicy(new com.android.volley.DefaultRetryPolicy(
+                60000,
+                1,
+                1.0f
+        ));
+
+        queue.add(jsonObjectRequest);
     }
 }
