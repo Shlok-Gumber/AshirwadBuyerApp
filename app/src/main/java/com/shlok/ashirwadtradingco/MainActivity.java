@@ -36,6 +36,11 @@ public class MainActivity extends AppCompatActivity {
         Log.d(TAG, "onCreate started");
         setContentView(R.layout.activity_main);
 
+        findViewById(R.id.orderHistoryButton).setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, OrderHistoryActivity.class);
+            startActivity(intent);
+        });
+
         recyclerView = findViewById(R.id.recyclerView);
         recyclerView.setLayoutManager(new GridLayoutManager(this, 2));
         Log.d(TAG, "RecyclerView and LayoutManager set");

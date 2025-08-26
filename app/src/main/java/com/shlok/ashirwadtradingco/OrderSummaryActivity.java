@@ -1,5 +1,6 @@
 package com.shlok.ashirwadtradingco;
 
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.Button;
@@ -17,6 +18,7 @@ import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.Volley;
 import com.bumptech.glide.Glide;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.gson.Gson;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -80,8 +82,9 @@ public class OrderSummaryActivity extends AppCompatActivity {
         totalText.setText("Grand Total: ₹" + grandTotal);
 
         placeOrderBtn.setOnClickListener(v -> {
+            saveOrderToLocalHistory(selectedProducts);
             FirebaseFirestore db = FirebaseFirestore.getInstance();
-            db.collection("fcmTokens").document("seller-e7aa7e2fd32ea142")
+            db.collection("fcmTokens").document("seller-e3b81811f9ade36b")
                     .get()
                     .addOnSuccessListener(documentSnapshot -> {
                         if (documentSnapshot.exists()) {
@@ -152,4 +155,20 @@ public class OrderSummaryActivity extends AppCompatActivity {
 
         queue.add(jsonObjectRequest);
     }
+
+    private void saveOrderToLocalHistory(List<Product> products) {
+        long timestamp = System.currentTimeMillis();
+
+        // Convert to JSON for easy storage
+        Gson gson = new Gson();
+        String orderJson = gson.toJson(products);
+
+        SharedPreferences prefs = getSharedPreferences("order_history", MODE_PRIVATE);
+        SharedPreferences.Editor editor = prefs.edit();
+        editor.putString(String.valueOf(timestamp), orderJson);
+        editor.apply();
+
+        Log.d("OrderHistory", "Order saved locally with timestamp: " + timestamp);
+    }
+
 }
