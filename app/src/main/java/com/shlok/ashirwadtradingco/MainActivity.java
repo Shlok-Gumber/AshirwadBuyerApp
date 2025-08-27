@@ -1,10 +1,18 @@
 package com.shlok.ashirwadtradingco;
 
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
+import android.provider.Settings;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
+import android.widget.ProgressBar;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -16,7 +24,6 @@ import java.io.IOException;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
 import okhttp3.Call;
 import okhttp3.Callback;
@@ -29,6 +36,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String TAG = "MainActivity";
     private RecyclerView recyclerView;
     private ProductAdapter adapter;
+    private ProgressBar progressBar;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,19 +44,37 @@ public class MainActivity extends AppCompatActivity {
         Log.d(TAG, "onCreate started");
         setContentView(R.layout.activity_main);
 
+        SharedPreferences prefs = getSharedPreferences("UserProfile", MODE_PRIVATE);
+        boolean isProfileComplete = prefs.getBoolean("isProfileComplete", false);
+
+        if (!isProfileComplete) {
+            Intent intent = new Intent(this, ProfileSetupActivity.class);
+            startActivity(intent);
+            finish();
+            return;
+        }
+
+        recyclerView = findViewById(R.id.recyclerView);
+        recyclerView.setLayoutManager(new GridLayoutManager(this, 2));
+        progressBar = findViewById(R.id.progressBar);
+
         findViewById(R.id.orderHistoryButton).setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, OrderHistoryActivity.class);
             startActivity(intent);
         });
 
-        recyclerView = findViewById(R.id.recyclerView);
-        recyclerView.setLayoutManager(new GridLayoutManager(this, 2));
-        Log.d(TAG, "RecyclerView and LayoutManager set");
+
+        if (!isConnected()) {
+            showNoInternetDialog();
+            return;
+        }
+
+        progressBar.setVisibility(View.VISIBLE);
+        recyclerView.setVisibility(View.GONE);
 
         String catalogUrl = "https://raw.githubusercontent.com/Shlok-Gumber/Ashirwad_Catalog/master/catalog.json";
 
         OkHttpClient client = new OkHttpClient();
-
         Request request = new Request.Builder()
                 .url(catalogUrl)
                 .build();
@@ -59,9 +85,10 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onFailure(Call call, IOException e) {
                 Log.e(TAG, "Failed to download catalog.json", e);
-                runOnUiThread(() ->
-                        Toast.makeText(MainActivity.this, "Failed to load catalog", Toast.LENGTH_SHORT).show()
-                );
+                runOnUiThread(() -> {
+                    progressBar.setVisibility(View.GONE);
+                    Toast.makeText(MainActivity.this, "Failed to load catalog", Toast.LENGTH_SHORT).show();
+                });
             }
 
             @Override
@@ -70,7 +97,6 @@ public class MainActivity extends AppCompatActivity {
 
                 if (response.isSuccessful()) {
                     String json = response.body().string();
-                    Log.d(TAG, "Catalog JSON: " + json.substring(0, Math.min(json.length(), 200))); // Log first 200 chars
 
                     Gson gson = new Gson();
                     Type listType = new TypeToken<List<Product>>() {}.getType();
@@ -78,29 +104,49 @@ public class MainActivity extends AppCompatActivity {
                     Log.d(TAG, "Catalog parsed. Products count: " + productList.size());
 
                     runOnUiThread(() -> {
-                        Log.d(TAG, "Updating UI with catalog data");
+                        progressBar.setVisibility(View.GONE);
+                        recyclerView.setVisibility(View.VISIBLE);
+
                         adapter = new ProductAdapter(MainActivity.this, productList);
                         recyclerView.setAdapter(adapter);
-                        Log.d(TAG, "Adapter set");
 
                         findViewById(R.id.submitButton).setOnClickListener(v -> {
-                            List<Product> selectedItems = adapter.getSelectedProducts(); // implement in adapter
+                            List<Product> selectedItems = adapter.getSelectedProducts();
                             if (selectedItems.isEmpty()) {
                                 Toast.makeText(MainActivity.this, "No items selected!", Toast.LENGTH_SHORT).show();
                             } else {
                                 Intent intent = new Intent(MainActivity.this, OrderSummaryActivity.class);
-                                intent.putExtra("products", new ArrayList<>(selectedItems)); // ✅ send list
+                                intent.putExtra("products", new ArrayList<>(selectedItems));
                                 startActivity(intent);
                             }
                         });
                     });
                 } else {
                     Log.e(TAG, "Catalog download failed. Response code: " + response.code());
-                    runOnUiThread(() ->
-                            Toast.makeText(MainActivity.this, "Error: " + response.code(), Toast.LENGTH_SHORT).show()
-                    );
+                    runOnUiThread(() -> {
+                        progressBar.setVisibility(View.GONE);
+                        Toast.makeText(MainActivity.this, "Error: " + response.code(), Toast.LENGTH_SHORT).show();
+                    });
                 }
             }
         });
+    }
+
+    private boolean isConnected() {
+        ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+        NetworkInfo activeNetwork = cm.getActiveNetworkInfo();
+        return activeNetwork != null && activeNetwork.isConnected();
+    }
+
+
+    private void showNoInternetDialog() {
+        new AlertDialog.Builder(this)
+                .setTitle("No Internet Connection")
+                .setMessage("Please connect to the internet to continue.")
+                .setPositiveButton("Open Settings", (dialog, which) -> {
+                    startActivity(new Intent(Settings.ACTION_WIRELESS_SETTINGS));
+                })
+                .setCancelable(false)
+                .show();
     }
 }
