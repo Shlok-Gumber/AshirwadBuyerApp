@@ -18,13 +18,17 @@ import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.Volley;
 import com.bumptech.glide.Glide;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.messaging.FirebaseMessaging;
+import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.gson.Gson;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class OrderSummaryActivity extends AppCompatActivity {
 
@@ -91,7 +95,16 @@ public class OrderSummaryActivity extends AppCompatActivity {
                             String sellerFcmToken = documentSnapshot.getString("token");
                             if (sellerFcmToken != null && !sellerFcmToken.isEmpty()) {
                                 Log.d("FCM", "Seller Token: " + sellerFcmToken);
-                                sendOrderToServer(sellerFcmToken);
+
+                                FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
+                                    if (!task.isSuccessful()) {
+                                        Log.w("FCM", "Fetching FCM registration token failed", task.getException());
+                                        return;
+                                    }
+                                    String buyerFcmToken = task.getResult();
+                                    Log.d("FCM", "Buyer Token: " + buyerFcmToken);
+                                    sendOrderToServer(sellerFcmToken, buyerFcmToken);
+                                });
                             } else {
                                 Log.e("FCM", "Seller token is missing!");
                             }
@@ -103,7 +116,7 @@ public class OrderSummaryActivity extends AppCompatActivity {
         });
     }
 
-    private void sendOrderToServer(String sellerFcmToken) {
+    private void sendOrderToServer(String sellerFcmToken, String buyerFcmToken) {
         Toast.makeText(this, "Placing your order... Please wait.", Toast.LENGTH_LONG).show();
 
         JSONArray orderItemsArray = new JSONArray();
@@ -121,9 +134,21 @@ public class OrderSummaryActivity extends AppCompatActivity {
         }
 
         JSONObject jsonBody = new JSONObject();
+        SharedPreferences prefs = getSharedPreferences("UserProfile", MODE_PRIVATE);
+        String shopName = prefs.getString("shopName", "N/A");
+        String ownerName = prefs.getString("ownerName", "N/A");
+        String contactInfo = prefs.getString("contactInfo", "N/A");
+        String shopAddress = prefs.getString("shopAddress", "N/A");
+
         try {
             jsonBody.put("fcm_token", sellerFcmToken);
+            jsonBody.put("buyer_fcm_token", buyerFcmToken);
             jsonBody.put("order_details", orderItemsArray);
+            jsonBody.put("shop_name", shopName);
+            jsonBody.put("owner_name", ownerName);
+            jsonBody.put("contact_info", contactInfo);
+            jsonBody.put("shop_address", shopAddress);
+
         } catch (JSONException e) {
             e.printStackTrace();
         }
@@ -159,7 +184,6 @@ public class OrderSummaryActivity extends AppCompatActivity {
     private void saveOrderToLocalHistory(List<Product> products) {
         long timestamp = System.currentTimeMillis();
 
-        // Convert to JSON for easy storage
         Gson gson = new Gson();
         String orderJson = gson.toJson(products);
 
