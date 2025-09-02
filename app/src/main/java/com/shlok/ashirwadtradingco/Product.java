@@ -9,7 +9,8 @@ public class Product implements Serializable {
     private String description;
     private List<String> images;
     private int quantity = 1;
-    private String unit;
+    private String unit = "Pieces";
+
 
     public String getName() { return name; }
     public int getPrice() { return price; }
@@ -18,7 +19,12 @@ public class Product implements Serializable {
     public int getQuantity() { return quantity; }
     public String getUnit() { return unit; }
 
+
     public void setQuantity(int quantity) {
         this.quantity = quantity;
+    }
+
+    public void setUnit(String unit) {
+        this.unit = unit;
     }
 }

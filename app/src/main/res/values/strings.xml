@@ -1,3 +1,10 @@
 <resources>
     <string name="app_name">Ashirwad Trading Co</string>
+
+    <string-array name="unit_options">
+        <item>Pieces</item>
+        <item>Dozen</item>
+        <item>Kg</item>
+    </string-array>
+
 </resources>
