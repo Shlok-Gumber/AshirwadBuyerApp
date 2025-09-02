@@ -45,7 +45,6 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Quantity Controls -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -60,8 +59,6 @@
             android:gravity="center"
             android:text="-"
             android:textSize="18sp"
-            android:textColor="@android:color/holo_red_dark"
-            android:background="@drawable/quantity_button_bg"
             android:layout_marginEnd="12dp"/>
 
         <TextView
@@ -91,8 +88,6 @@
             android:layout_height="36dp"
             android:gravity="center"
             android:text="+"
-            android:textSize="18sp"
-            android:textColor="@android:color/holo_green_dark"
-            android:background="@drawable/quantity_button_bg"/>
+            android:textSize="18sp"/>
     </LinearLayout>
 </LinearLayout>

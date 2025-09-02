@@ -126,6 +126,7 @@ public class OrderSummaryActivity extends AppCompatActivity {
                 try {
                     itemObj.put("name", p.getName());
                     itemObj.put("quantity", p.getQuantity());
+                    itemObj.put("unit", p.getUnit());
                 } catch (JSONException e) {
                     e.printStackTrace();
                 }

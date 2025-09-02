@@ -82,7 +82,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
 
             if (isChecked) {
                 selectedPositions.add(currentPos);
-                showQuantityDialog(context, currentProduct); // NEW
+                showQuantityDialog(context, currentProduct);
             } else {
                 selectedPositions.remove(currentPos);
             }
@@ -165,12 +165,10 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
         TextView btnPlus = dialogView.findViewById(R.id.dialogBtnPlus);
         Spinner unitSpinner = dialogView.findViewById(R.id.dialogUnitSpinner);
 
-        // Load product info
         Glide.with(context).load(product.getImages().get(0)).into(imageView);
         nameText.setText(product.getName());
         priceText.setText("₹" + product.getPrice());
 
-        // Defaults
         int qty = product.getQuantity() > 0 ? product.getQuantity() : 1;
         quantityText.setText(String.valueOf(qty));
         product.setQuantity(qty);
@@ -183,7 +181,6 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
         unitSpinner.setSelection(0);
         product.setUnit(units[0]);
 
-        // Center text in spinner
         unitSpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(android.widget.AdapterView<?> parent, View view, int pos, long id) {
@@ -216,7 +213,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
             product.setQuantity(currentQty);
         });
 
-        // Build parent dialog FIRST
+
         androidx.appcompat.app.AlertDialog parentDialog = new MaterialAlertDialogBuilder(context, R.style.BlackDialogTheme)
                 .setTitle("Select Quantity")
                 .setView(dialogView)
