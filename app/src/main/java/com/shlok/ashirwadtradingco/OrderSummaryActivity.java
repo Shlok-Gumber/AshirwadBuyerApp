@@ -75,7 +75,7 @@ public class OrderSummaryActivity extends AppCompatActivity {
                 // Price × Quantity
                 double total = p.getPrice() * p.getQuantity();
                 TextView price = new TextView(this);
-                price.setText("₹" + p.getPrice() + " × " + p.getQuantity() + " = ₹" + total);
+                price.setText("Price = " + total);
                 row.addView(price);
 
                 grandTotal += total;

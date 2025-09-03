@@ -21,6 +21,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.android.volley.RequestQueue;
+import com.android.volley.toolbox.StringRequest;
+import com.android.volley.toolbox.Volley;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 
@@ -28,6 +31,7 @@ import java.io.IOException;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import okhttp3.Call;
 import okhttp3.Callback;
@@ -147,6 +151,37 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
         });
+
+        OkHttpClient newClient = new OkHttpClient.Builder()
+                .connectTimeout(60, TimeUnit.SECONDS) // wait up to 60s for connection
+                .readTimeout(60, TimeUnit.SECONDS)    // wait up to 60s for server response
+                .writeTimeout(60, TimeUnit.SECONDS)   // wait up to 60s for sending data
+                .build();
+
+        String url = "https://ashirwad-trading-co-api.onrender.com/";
+
+        Request wakeupRequest = new Request.Builder()
+                .url(url)
+                .build();
+
+        newClient.newCall(wakeupRequest).enqueue(new Callback() {
+            @Override
+            public void onFailure(Call call, IOException e) {
+                Log.e(TAG, "Wake-up ping failed", e);
+            }
+
+            @Override
+            public void onResponse(Call call, Response response) throws IOException {
+                if (response.isSuccessful()) {
+                    Log.d(TAG, "Wake-up ping successful: " + response.body().string());
+                } else {
+                    Log.e(TAG, "Wake-up ping error: " + response.code());
+                }
+                response.close();
+            }
+        });
+
+
     }
 
     private boolean isConnected() {
