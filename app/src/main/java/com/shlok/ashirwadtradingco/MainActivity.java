@@ -5,6 +5,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.widget.TextView;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.os.Build;
@@ -13,6 +15,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 
@@ -130,6 +133,39 @@ public class MainActivity extends AppCompatActivity {
 
                         adapter = new ProductAdapter(MainActivity.this, productList);
                         recyclerView.setAdapter(adapter);
+
+                        androidx.appcompat.widget.SearchView searchView = findViewById(R.id.searchView);
+
+                        searchView.setIconifiedByDefault(false);
+
+                        int id = searchView.getContext().getResources()
+                                .getIdentifier("android:id/search_src_text", null, null);
+                        TextView textView = searchView.findViewById(id);
+                        if (textView != null) {
+                            textView.setTextColor(Color.WHITE);
+                            textView.setHintTextColor(Color.GRAY);
+                        }
+
+                        int magId = searchView.getContext().getResources()
+                                .getIdentifier("android:id/search_mag_icon", null, null);
+                        ImageView magImage = searchView.findViewById(magId);
+                        if (magImage != null) {
+                            magImage.setColorFilter(Color.WHITE);
+                        }
+
+                        searchView.setOnQueryTextListener(new androidx.appcompat.widget.SearchView.OnQueryTextListener() {
+                            @Override
+                            public boolean onQueryTextSubmit(String query) {
+                                adapter.filter(query);
+                                return true;
+                            }
+
+                            @Override
+                            public boolean onQueryTextChange(String newText) {
+                                adapter.filter(newText);
+                                return true;
+                            }
+                        });
 
                         findViewById(R.id.submitButton).setOnClickListener(v -> {
                             List<Product> selectedItems = adapter.getSelectedProducts();

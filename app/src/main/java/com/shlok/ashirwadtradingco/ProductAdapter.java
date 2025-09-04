@@ -35,12 +35,14 @@ import java.util.Set;
 public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHolder> {
 
     private final List<Product> productList;
+    private final List<Product> fullList;
     private final Set<Integer> selectedPositions = new HashSet<>();
     private final Context context;
 
     public ProductAdapter(Context context, List<Product> productList) {
         this.productList = productList;
         this.context = context;
+        this.fullList = new ArrayList<>(productList);
     }
 
     public List<Product> getSelectedProducts() {
@@ -259,6 +261,21 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
         });
 
         parentDialog.show();
+    }
+
+    public void filter(String text) {
+        productList.clear();
+        if (text.isEmpty()) {
+            productList.addAll(fullList);
+        } else {
+            String query = text.toLowerCase();
+            for (Product item : fullList) {
+                if (item.getName().toLowerCase().contains(query)) {
+                    productList.add(item);
+                }
+            }
+        }
+        notifyDataSetChanged();
     }
 
 }
