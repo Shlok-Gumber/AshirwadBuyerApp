@@ -87,7 +87,6 @@ public class MainActivity extends AppCompatActivity {
         });
 
 
-
         if (!isConnected()) {
             showNoInternetDialog();
             return;
@@ -189,9 +188,9 @@ public class MainActivity extends AppCompatActivity {
         });
 
         OkHttpClient newClient = new OkHttpClient.Builder()
-                .connectTimeout(60, TimeUnit.SECONDS) // wait up to 60s for connection
-                .readTimeout(60, TimeUnit.SECONDS)    // wait up to 60s for server response
-                .writeTimeout(60, TimeUnit.SECONDS)   // wait up to 60s for sending data
+                .connectTimeout(60, TimeUnit.SECONDS)
+                .readTimeout(60, TimeUnit.SECONDS)
+                .writeTimeout(60, TimeUnit.SECONDS)
                 .build();
 
         String url = "https://ashirwad-trading-co-api.onrender.com/";
