@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.view.View;
 import android.widget.TextView;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
@@ -13,8 +14,6 @@ import android.os.Build;
 import android.provider.Settings;
 import android.os.Bundle;
 import android.util.Log;
-import android.view.View;
-import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.Toast;
@@ -24,9 +23,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.android.volley.RequestQueue;
-import com.android.volley.toolbox.StringRequest;
-import com.android.volley.toolbox.Volley;
+// 👇 import SplashScreen API
+import androidx.core.splashscreen.SplashScreen;
+
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 
@@ -47,12 +46,25 @@ public class MainActivity extends AppCompatActivity {
     private static final String TAG = "MainActivity";
     private RecyclerView recyclerView;
     private ProductAdapter adapter;
-    private ProgressBar progressBar;
+
+    // 👇 add flag to control splash visibility
+    private volatile boolean isCatalogLoaded = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // 👇 install splash screen before super.onCreate
+        SplashScreen splashScreen = null;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            splashScreen = SplashScreen.installSplashScreen(this);
+        }
+
         super.onCreate(savedInstanceState);
         Log.d(TAG, "onCreate started");
+
+        if (splashScreen != null) {
+            splashScreen.setKeepOnScreenCondition(() -> !isCatalogLoaded);
+        }
+
         setContentView(R.layout.activity_main);
 
         SharedPreferences prefs = getSharedPreferences("UserProfile", MODE_PRIVATE);
@@ -74,7 +86,7 @@ public class MainActivity extends AppCompatActivity {
 
         recyclerView = findViewById(R.id.recyclerView);
         recyclerView.setLayoutManager(new GridLayoutManager(this, 2));
-        progressBar = findViewById(R.id.progressBar);
+
 
         findViewById(R.id.orderHistoryButton).setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, OrderHistoryActivity.class);
@@ -86,13 +98,11 @@ public class MainActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
-
         if (!isConnected()) {
             showNoInternetDialog();
             return;
         }
 
-        progressBar.setVisibility(View.VISIBLE);
         recyclerView.setVisibility(View.GONE);
 
         String catalogUrl = "https://raw.githubusercontent.com/Shlok-Gumber/Ashirwad_Catalog/master/catalog.json";
@@ -109,8 +119,8 @@ public class MainActivity extends AppCompatActivity {
             public void onFailure(Call call, IOException e) {
                 Log.e(TAG, "Failed to download catalog.json", e);
                 runOnUiThread(() -> {
-                    progressBar.setVisibility(View.GONE);
                     Toast.makeText(MainActivity.this, "Failed to load catalog", Toast.LENGTH_SHORT).show();
+                    isCatalogLoaded = true; // ✅ dismiss splash on failure
                 });
             }
 
@@ -127,7 +137,6 @@ public class MainActivity extends AppCompatActivity {
                     Log.d(TAG, "Catalog parsed. Products count: " + productList.size());
 
                     runOnUiThread(() -> {
-                        progressBar.setVisibility(View.GONE);
                         recyclerView.setVisibility(View.VISIBLE);
 
                         adapter = new ProductAdapter(MainActivity.this, productList);
@@ -176,12 +185,15 @@ public class MainActivity extends AppCompatActivity {
                                 startActivity(intent);
                             }
                         });
+
+                        // ✅ now mark catalog as loaded
+                        isCatalogLoaded = true;
                     });
                 } else {
                     Log.e(TAG, "Catalog download failed. Response code: " + response.code());
                     runOnUiThread(() -> {
-                        progressBar.setVisibility(View.GONE);
                         Toast.makeText(MainActivity.this, "Error: " + response.code(), Toast.LENGTH_SHORT).show();
+                        isCatalogLoaded = true; // ✅ dismiss splash on error
                     });
                 }
             }
@@ -215,8 +227,6 @@ public class MainActivity extends AppCompatActivity {
                 response.close();
             }
         });
-
-
     }
 
     private boolean isConnected() {
@@ -224,7 +234,6 @@ public class MainActivity extends AppCompatActivity {
         NetworkInfo activeNetwork = cm.getActiveNetworkInfo();
         return activeNetwork != null && activeNetwork.isConnected();
     }
-
 
     private void showNoInternetDialog() {
         new AlertDialog.Builder(this)
