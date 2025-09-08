@@ -3,8 +3,12 @@ package com.shlok.ashirwadtradingco;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
+import android.text.Html;
 import android.text.InputType;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -150,10 +154,26 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
             }
         });
 
+        TextView title = new TextView(context);
+        title.setText("Product Details");
+        title.setTextSize(20);
+        title.setTypeface(null, Typeface.BOLD);
+        title.setTextColor(Color.WHITE);
+        title.setGravity(Gravity.CENTER);
+        title.setPadding(0, 40, 0, 20);
+
         AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        builder.setCustomTitle(title);
         builder.setView(dialogView);
         builder.setPositiveButton("Close", null);
-        builder.show();
+
+        AlertDialog dialog = builder.create();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.BLACK));
+        }
+
+        dialog.show();
+
     }
 
     private void showQuantityDialog(Context context, Product product) {
