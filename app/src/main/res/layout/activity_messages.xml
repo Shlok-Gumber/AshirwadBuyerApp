@@ -19,18 +19,18 @@
         android:textColor="@android:color/white"
         android:paddingBottom="12dp"/>
 
-    <!-- Scrollable message area -->
     <ScrollView
+        xmlns:android="http://schemas.android.com/apk/res/android"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:background="@android:color/black">
 
-        <TextView
-            android:id="@+id/messagesView"
+        <LinearLayout
+            android:id="@+id/messagesContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Messages will appear here"
-            android:textSize="16sp"
-            android:lineSpacingExtra="6dp"
-            android:textColor="@android:color/white" />
+            android:orientation="vertical"
+            android:padding="8dp"/>
     </ScrollView>
+
 </LinearLayout>

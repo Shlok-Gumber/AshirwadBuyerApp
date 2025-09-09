@@ -284,4 +284,14 @@ public class MainActivity extends AppCompatActivity {
                 .withEndAction(() -> button.setVisibility(View.GONE))
                 .start();
     }
+
+    @Override
+    public void onPause () {
+        super.onPause();
+
+        hideButton(orderHistoryButton);
+        hideButton(messageButton);
+        isFabOpen = false;
+
+    }
 }
