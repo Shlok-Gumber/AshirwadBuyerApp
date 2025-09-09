@@ -1,10 +1,15 @@
 package com.shlok.ashirwadtradingco;
 
 import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.Typeface;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.util.Log;
+import android.view.Gravity;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TableLayout;
 import android.widget.TableRow;
 import android.widget.TextView;
@@ -52,36 +57,59 @@ public class OrderSummaryActivity extends AppCompatActivity {
         if (selectedProducts != null) {
             for (Product p : selectedProducts) {
                 TableRow row = new TableRow(this);
-                row.setPadding(10, 10, 10, 10);
+                row.setPadding(16, 16, 16, 16); // padding around row
+                row.setGravity(Gravity.CENTER_VERTICAL);
 
                 // Product Image
                 ImageView img = new ImageView(this);
                 Glide.with(this).load(p.getImages().get(0)).into(img);
-                img.setLayoutParams(new TableRow.LayoutParams(150, 150));
+                TableRow.LayoutParams imgParams = new TableRow.LayoutParams(180, 180);
+                imgParams.setMargins(16, 0, 24, 0);
+                img.setLayoutParams(imgParams);
                 row.addView(img);
+
+                // Container for texts
+                LinearLayout textContainer = new LinearLayout(this);
+                textContainer.setOrientation(LinearLayout.VERTICAL);
+                textContainer.setGravity(Gravity.CENTER_VERTICAL);
 
                 // Product Name
                 TextView name = new TextView(this);
                 name.setText(p.getName());
-                name.setPadding(20, 0, 20, 0);
-                row.addView(name);
+                name.setTextColor(Color.WHITE);
+                name.setTextSize(18f); // bigger font
+                name.setTypeface(null, Typeface.BOLD);
+                name.setEllipsize(TextUtils.TruncateAt.END);
+                name.setSingleLine(false);
+                name.setMaxLines(2);
+                name.setLineSpacing(6f, 1.0f);
+                textContainer.addView(name);
 
                 // Quantity
                 TextView qty = new TextView(this);
-                qty.setText("Qty: " + p.getQuantity());
-                qty.setPadding(20, 0, 20, 0);
-                row.addView(qty);
+                qty.setText("Quantity : " + p.getQuantity() + " " + p.getUnit());
+                qty.setTextColor(Color.LTGRAY);
+                qty.setTextSize(16f);
+                qty.setPadding(0, 8, 0, 0); // 👈 little space on top
+                textContainer.addView(qty);
 
                 // Price × Quantity
                 double total = p.getPrice() * p.getQuantity();
                 TextView price = new TextView(this);
-                price.setText("Price = " + total);
-                row.addView(price);
+                price.setText("Price : ₹" + total);
+                price.setTextColor(Color.LTGRAY);
+                price.setTextSize(16f);
+                price.setPadding(0, 8, 0, 0); // 👈 little space on top
+                textContainer.addView(price);
+
+                // Add text container to row
+                row.addView(textContainer);
 
                 grandTotal += total;
                 tableLayout.addView(row);
             }
         }
+
 
         totalText.setText("Grand Total: ₹" + grandTotal);
 

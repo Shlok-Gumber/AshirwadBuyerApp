@@ -4,7 +4,8 @@
     <string-array name="unit_options">
         <item>Pieces</item>
         <item>Dozen</item>
-        <item>Kg</item>
+        <item>Bags</item>
+        <item>Packets</item>
     </string-array>
 
 </resources>

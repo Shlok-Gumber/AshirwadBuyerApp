@@ -46,42 +46,58 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
-    <!-- View Order Button -->
+    <!-- View Order Button (Center Bottom) -->
     <Button
         android:id="@+id/submitButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="View Order"
         android:layout_marginBottom="24dp"
-        android:layout_marginEnd="16dp"
         android:backgroundTint="#FF9800"
         android:textColor="#FFFFFF"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
-    <!-- Order History Button -->
+    <!-- Floating Action Button -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabMain"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="Menu"
+        android:src="@android:drawable/ic_input_add"
+        app:backgroundTint="@android:color/holo_orange_dark"
+        app:tint="@android:color/white"
+        app:fabCustomSize="50dp"
+        app:useCompatPadding="true"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <!-- Messages Button (hidden initially) -->
     <Button
         android:id="@+id/messageButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Messages"
-        android:layout_marginBottom="76dp"
-        android:layout_marginStart="16dp"
         android:backgroundTint="#4CAF50"
         android:textColor="#FFFFFF"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"/>
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/fabMain"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginBottom="16dp"
+        android:layout_marginEnd="24dp"/>
 
-    <!-- Order History Button -->
     <Button
         android:id="@+id/orderHistoryButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Order History"
-        android:layout_marginBottom="16dp"
-        android:layout_marginStart="16dp"
         android:backgroundTint="#4CAF50"
         android:textColor="#FFFFFF"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"/>
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/messageButton"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginBottom="16dp"
+        android:layout_marginEnd="24dp"/>
+
 </androidx.constraintlayout.widget.ConstraintLayout>

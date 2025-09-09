@@ -7,6 +7,7 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.view.View;
+import android.widget.Button;
 import android.widget.TextView;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
@@ -23,7 +24,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-// 👇 import SplashScreen API
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import androidx.core.splashscreen.SplashScreen;
 
 import com.google.gson.Gson;
@@ -46,8 +47,9 @@ public class MainActivity extends AppCompatActivity {
     private static final String TAG = "MainActivity";
     private RecyclerView recyclerView;
     private ProductAdapter adapter;
-
-    // 👇 add flag to control splash visibility
+    private boolean isFabOpen = false;
+    private Button orderHistoryButton, messageButton;
+    private FloatingActionButton fabMain;
     private volatile boolean isCatalogLoaded = false;
 
     @Override
@@ -86,17 +88,22 @@ public class MainActivity extends AppCompatActivity {
 
         recyclerView = findViewById(R.id.recyclerView);
         recyclerView.setLayoutManager(new GridLayoutManager(this, 2));
+        fabMain = findViewById(R.id.fabMain);
+        messageButton = findViewById(R.id.messageButton);
+        orderHistoryButton = findViewById(R.id.orderHistoryButton);
 
 
-        findViewById(R.id.orderHistoryButton).setOnClickListener(v -> {
+        orderHistoryButton.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, OrderHistoryActivity.class);
             startActivity(intent);
         });
 
-        findViewById(R.id.messageButton).setOnClickListener(v -> {
+        messageButton.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, MessagesActivity.class);
             startActivity(intent);
         });
+
+        fabMain.setOnClickListener(v -> toggleFabMenu());
 
         if (!isConnected()) {
             showNoInternetDialog();
@@ -244,5 +251,37 @@ public class MainActivity extends AppCompatActivity {
                 })
                 .setCancelable(false)
                 .show();
+    }
+
+    private void toggleFabMenu() {
+        if (isFabOpen) {
+            hideButton(orderHistoryButton);
+            hideButton(messageButton);
+            isFabOpen = false;
+        } else {
+            showButton(messageButton);
+            showButton(orderHistoryButton);
+            isFabOpen = true;
+        }
+    }
+
+    private void showButton(View button) {
+        button.setVisibility(View.VISIBLE);
+        button.setAlpha(0f);
+        button.setTranslationY(100f);
+        button.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(200)
+                .start();
+    }
+
+    private void hideButton(View button) {
+        button.animate()
+                .alpha(0f)
+                .translationY(100f)
+                .setDuration(200)
+                .withEndAction(() -> button.setVisibility(View.GONE))
+                .start();
     }
 }
