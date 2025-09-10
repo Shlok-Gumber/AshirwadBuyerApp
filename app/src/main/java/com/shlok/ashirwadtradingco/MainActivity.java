@@ -127,7 +127,7 @@ public class MainActivity extends AppCompatActivity {
                 Log.e(TAG, "Failed to download catalog.json", e);
                 runOnUiThread(() -> {
                     Toast.makeText(MainActivity.this, "Failed to load catalog", Toast.LENGTH_SHORT).show();
-                    isCatalogLoaded = true; // ✅ dismiss splash on failure
+                    isCatalogLoaded = true;
                 });
             }
 
@@ -142,6 +142,17 @@ public class MainActivity extends AppCompatActivity {
                     Type listType = new TypeToken<List<Product>>() {}.getType();
                     List<Product> productList = gson.fromJson(json, listType);
                     Log.d(TAG, "Catalog parsed. Products count: " + productList.size());
+
+                    SharedPreferences prefs = getSharedPreferences("UserProfile", MODE_PRIVATE);
+                    boolean isLocal = prefs.getBoolean("isLocalAhmedabad", true);
+
+                    for (Product p : productList) {
+                        if (isLocal) {
+                            p.setPrice(p.getPriceLocal());
+                        } else {
+                            p.setPrice(p.getPriceNonLocal());
+                        }
+                    }
 
                     runOnUiThread(() -> {
                         recyclerView.setVisibility(View.VISIBLE);
@@ -193,7 +204,6 @@ public class MainActivity extends AppCompatActivity {
                             }
                         });
 
-                        // ✅ now mark catalog as loaded
                         isCatalogLoaded = true;
                     });
                 } else {
