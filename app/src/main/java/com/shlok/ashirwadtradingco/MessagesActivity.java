@@ -16,6 +16,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.messaging.FirebaseMessaging;
 
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.OutputStream;
@@ -86,8 +87,11 @@ public class MessagesActivity extends AppCompatActivity {
                     if (documentSnapshot.exists()) {
                         String sellerFcmToken = documentSnapshot.getString("token");
                         if (sellerFcmToken != null && !sellerFcmToken.isEmpty()) {
+
                             FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
                                 if (task.isSuccessful()) {
+                                    String buyerFcmToken = task.getResult();
+
                                     new Thread(() -> {
                                         try {
                                             URL url = new URL("https://ashirwad-trading-co-api.onrender.com/send-message-to-seller");
@@ -99,6 +103,7 @@ public class MessagesActivity extends AppCompatActivity {
                                             JSONObject json = new JSONObject();
                                             SharedPreferences prefs = getSharedPreferences("UserProfile", MODE_PRIVATE);
                                             json.put("shop_name", prefs.getString("shopName", ""));
+                                            json.put("buyer_fcm_token", buyerFcmToken);
                                             json.put("seller_fcm_token", sellerFcmToken);
                                             json.put("message_text", msgText);
 
@@ -119,10 +124,13 @@ public class MessagesActivity extends AppCompatActivity {
                                             e.printStackTrace();
                                         }
                                     }).start();
+                                } else {
+                                    Toast.makeText(this, "Failed to get buyer token", Toast.LENGTH_SHORT).show();
                                 }
                             });
                         }
                     }
                 });
     }
+
 }
