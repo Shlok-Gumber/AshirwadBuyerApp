@@ -10,6 +10,7 @@ import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.ScrollView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -22,6 +23,9 @@ import org.json.JSONObject;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 public class MessagesActivity extends AppCompatActivity {
 
@@ -31,6 +35,7 @@ public class MessagesActivity extends AppCompatActivity {
     private EditText messageEditText;
     private ImageButton sendMessageButton;
     private LinearLayout container;
+    private ScrollView scrollview;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,26 +45,34 @@ public class MessagesActivity extends AppCompatActivity {
         container = findViewById(R.id.messagesContainer);
         messageEditText = findViewById(R.id.messageEditText);
         sendMessageButton = findViewById(R.id.sendMessageButton);
+        scrollview = findViewById(R.id.messagesScrollView);
 
         // Load old messages
         loadMessages();
 
-        // Send message on click
         sendMessageButton.setOnClickListener(v -> {
             String msg = messageEditText.getText().toString().trim();
             if (!msg.isEmpty()) {
                 sendMessageToSeller(msg);
-                messageEditText.setText(""); // clear after sending
+
+                saveMessageLocally(msg);
+
+                loadMessages();
+
+                messageEditText.setText("");
             }
         });
     }
 
     private void loadMessages() {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        String allMessages = prefs.getString(MESSAGES_KEY, "No messages yet.");
+        String allMessages = prefs.getString(MESSAGES_KEY, "");
+        if (allMessages.isEmpty()) return;
+
         String[] messages = allMessages.split("\n");
 
-        for (int i = messages.length - 1; i >= 0; i--) {
+        // 🔹 Loop from first → last (oldest to newest)
+        for (int i = 0; i < messages.length; i++) {
             String msg = messages[i];
             if (msg.trim().isEmpty()) continue;
 
@@ -67,16 +80,63 @@ public class MessagesActivity extends AppCompatActivity {
             String messageText = (idx > 0) ? msg.substring(0, idx).trim() : msg;
             String timeText = (idx > 0) ? msg.substring(idx) : "";
 
-            TextView messageView = new TextView(this);
-            messageView.setText("Message: " + messageText + "\n" + timeText);
-            messageView.setTextColor(Color.WHITE);
-            messageView.setTextSize(16f);
-            messageView.setTypeface(null, Typeface.BOLD);
-            messageView.setPadding(16, 16, 16, 16);
-            messageView.setLineSpacing(6f, 1.0f);
-
-            container.addView(messageView);
+            addMessageToUI(messageText + "\n" + timeText, messageText.startsWith("You:"));
         }
+
+        scrollview.post(() -> scrollview.fullScroll(LinearLayout.FOCUS_DOWN));
+    }
+
+    // 🔹 Save with full format (already fine, no change)
+    private void saveMessageLocally(String msg) {
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        String oldMessages = prefs.getString(MESSAGES_KEY, "");
+
+        long timestamp = System.currentTimeMillis();
+        SimpleDateFormat time = new SimpleDateFormat("dd/MM/yyyy hh:mm a", Locale.getDefault());
+        String finalTime = time.format(new Date(timestamp));
+
+        String newEntry = "You: " + msg + " (" + finalTime + ")";
+        String updatedMessages = oldMessages.isEmpty() ? newEntry : oldMessages + "\n" + newEntry;
+
+        prefs.edit().putString(MESSAGES_KEY, updatedMessages).apply();
+    }
+
+    // 🔹 When adding new message immediately
+    private void addMessageToUI(String text, boolean isUser) {
+        TextView messageView = new TextView(this);
+        messageView.setTextSize(16f);
+        messageView.setTypeface(null, Typeface.BOLD);
+        messageView.setPadding(16, 16, 16, 16);
+        messageView.setLineSpacing(6f, 1.0f);
+
+        if (isUser) {
+            messageView.setText(text);
+            messageView.setTextColor(getResources().getColor(android.R.color.holo_green_light));
+        } else {
+            text = "Seller: " + text;
+            messageView.setText(text);
+            messageView.setTextColor(Color.WHITE);
+        }
+
+        // 🔹 Set alignment
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        params.setMargins(16, 8, 16, 8);
+
+        if (isUser) {
+            params.gravity = android.view.Gravity.END;
+        } else {
+            params.gravity = android.view.Gravity.START;
+        }
+
+        messageView.setLayoutParams(params);
+
+
+        container.addView(messageView);
+
+        scrollview.post(() -> scrollview.fullScroll(LinearLayout.FOCUS_DOWN));
     }
 
     private void sendMessageToSeller(String msgText) {
@@ -132,5 +192,4 @@ public class MessagesActivity extends AppCompatActivity {
                     }
                 });
     }
-
 }
