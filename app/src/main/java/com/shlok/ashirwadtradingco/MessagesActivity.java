@@ -96,7 +96,7 @@ public class MessagesActivity extends AppCompatActivity {
         String finalTime = time.format(new Date(timestamp));
 
         String newEntry = "You: " + msg + " (" + finalTime + ")";
-        String updatedMessages = oldMessages.isEmpty() ? newEntry : oldMessages + "\n" + newEntry;
+        String updatedMessages = oldMessages.isEmpty() ? newEntry : oldMessages + "\n" + newEntry + "\n";
 
         prefs.edit().putString(MESSAGES_KEY, updatedMessages).apply();
     }
@@ -118,7 +118,7 @@ public class MessagesActivity extends AppCompatActivity {
             messageView.setTextColor(Color.WHITE);
         }
 
-        // 🔹 Set alignment
+
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
