@@ -104,20 +104,17 @@ public class MessagesActivity extends AppCompatActivity {
     // 🔹 When adding new message immediately
     private void addMessageToUI(String text, boolean isUser) {
         TextView messageView = new TextView(this);
-        messageView.setTextSize(16f);
-        messageView.setTypeface(null, Typeface.BOLD);
         messageView.setPadding(16, 16, 16, 16);
         messageView.setLineSpacing(6f, 1.0f);
+        messageView.setTextColor(Color.WHITE);
+        messageView.setMaxWidth(getResources().getDisplayMetrics().widthPixels / 2);
 
         if (isUser) {
             messageView.setText(text);
-            messageView.setTextColor(getResources().getColor(android.R.color.holo_green_light));
         } else {
             text = "Seller: " + text;
             messageView.setText(text);
-            messageView.setTextColor(Color.WHITE);
         }
-
 
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -127,12 +124,13 @@ public class MessagesActivity extends AppCompatActivity {
 
         if (isUser) {
             params.gravity = android.view.Gravity.END;
+            messageView.setBackgroundResource(R.drawable.message_sent);
         } else {
             params.gravity = android.view.Gravity.START;
+            messageView.setBackgroundResource(R.drawable.message_received);
         }
 
         messageView.setLayoutParams(params);
-
 
         container.addView(messageView);
 
