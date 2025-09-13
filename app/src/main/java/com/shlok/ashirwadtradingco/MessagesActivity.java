@@ -69,6 +69,7 @@ public class MessagesActivity extends AppCompatActivity {
 
                 saveMessageLocally(msg);
 
+                container.removeAllViews();
                 loadMessages();
 
                 messageEditText.setText("");
@@ -83,7 +84,6 @@ public class MessagesActivity extends AppCompatActivity {
 
         String[] messages = allMessages.split("\n");
 
-        // 🔹 Loop from first → last (oldest to newest)
         for (int i = 0; i < messages.length; i++) {
             String msg = messages[i];
             if (msg.trim().isEmpty()) continue;
@@ -173,6 +173,7 @@ public class MessagesActivity extends AppCompatActivity {
                                             JSONObject json = new JSONObject();
                                             SharedPreferences prefs = getSharedPreferences("UserProfile", MODE_PRIVATE);
                                             json.put("shop_name", prefs.getString("shopName", ""));
+                                            json.put("contact_info", prefs.getString("contactInfo", ""));
                                             json.put("buyer_fcm_token", buyerFcmToken);
                                             json.put("seller_fcm_token", sellerFcmToken);
                                             json.put("message_text", msgText);
