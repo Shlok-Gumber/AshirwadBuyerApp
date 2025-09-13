@@ -7,18 +7,35 @@
     android:fitsSystemWindows="true"
     android:background="@android:color/black">
 
-    <!-- Title -->
-    <TextView
-        android:id="@+id/titleView"
-        android:layout_width="wrap_content"
+    <RelativeLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Messages"
-        android:layout_marginTop="16dp"
-        android:textSize="22sp"
-        android:textStyle="bold"
-        android:layout_gravity="center_horizontal"
-        android:textColor="@android:color/white"
-        android:paddingBottom="12dp" />
+        android:padding="12dp"
+        android:background="@android:color/black">
+
+        <!-- Title -->
+        <TextView
+            android:id="@+id/titleView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Messages"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:textColor="@android:color/white"
+            android:layout_centerHorizontal="true" />
+
+
+        <ImageButton
+            android:id="@+id/callButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:src="@android:drawable/ic_menu_call"
+            android:background="@android:color/transparent"
+            android:contentDescription="Call Seller"
+            android:layout_alignParentEnd="true"
+            app:tint="#7CFC00" />
+
+    </RelativeLayout>
 
     <ScrollView
         android:id="@+id/messagesScrollView"
