@@ -59,6 +59,9 @@ public class MainActivity extends AppCompatActivity {
             splashScreen = SplashScreen.installSplashScreen(this);
         }
 
+        Intent splashIntent = new Intent(MainActivity.this, SplashActivity.class);
+        startActivity(splashIntent);
+
         super.onCreate(savedInstanceState);
         Log.d(TAG, "onCreate started");
 

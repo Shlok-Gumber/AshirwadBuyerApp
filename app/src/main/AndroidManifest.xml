@@ -36,7 +36,7 @@
         <activity android:name=".ProfileSetupActivity" android:exported="false"/>
         <activity android:name=".MessagesActivity" android:exported="false"/>
         <activity android:name=".AccountActivity" android:exported="false"/>
-
+        <activity android:name=".SplashActivity" android:exported="false" />
 
         <service
             android:name=".MyFirebaseMessagingService"
