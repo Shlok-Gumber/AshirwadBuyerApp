@@ -2,10 +2,10 @@
     <string name="app_name">Ashirwad Trading Co</string>
 
     <string-array name="unit_options">
-        <item>Pieces</item>
-        <item>Dozen</item>
+        <item>Pcs</item>
+        <item>Dz</item>
         <item>Bags</item>
-        <item>Cartoons</item>
+        <item>Cr</item>
     </string-array>
 
 </resources>

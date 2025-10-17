@@ -151,7 +151,7 @@ public class MessagesActivity extends AppCompatActivity {
 
     private void sendMessageToSeller(String msgText) {
         FirebaseFirestore db = FirebaseFirestore.getInstance();
-        db.collection("fcmTokens").document("seller-e3b81811f9ade36b")
+        db.collection("fcmTokens").document("seller-15593b9aaae8cf09")
                 .get()
                 .addOnSuccessListener(documentSnapshot -> {
                     if (documentSnapshot.exists()) {

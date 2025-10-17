@@ -83,7 +83,7 @@
         android:backgroundTint="#4CAF50"
         android:textColor="#FFFFFF"
         android:visibility="gone"
-        app:layout_constraintBottom_toTopOf="@id/fabMain"
+        app:layout_constraintBottom_toTopOf="@id/accountButton"
         app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginBottom="16dp"
         android:layout_marginEnd="24dp"/>
@@ -97,6 +97,19 @@
         android:textColor="#FFFFFF"
         android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@id/messageButton"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginBottom="16dp"
+        android:layout_marginEnd="24dp" />
+
+    <Button
+        android:id="@+id/accountButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Account"
+        android:backgroundTint="#4CAF50"
+        android:textColor="#FFFFFF"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/fabMain"
         app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginBottom="16dp"
         android:layout_marginEnd="24dp"/>

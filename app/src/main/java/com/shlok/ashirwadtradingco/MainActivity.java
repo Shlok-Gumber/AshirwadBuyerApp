@@ -48,13 +48,12 @@ public class MainActivity extends AppCompatActivity {
     private RecyclerView recyclerView;
     private ProductAdapter adapter;
     private boolean isFabOpen = false;
-    private Button orderHistoryButton, messageButton;
+    private Button orderHistoryButton, messageButton, accountButton;
     private FloatingActionButton fabMain;
     private volatile boolean isCatalogLoaded = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // 👇 install splash screen before super.onCreate
         SplashScreen splashScreen = null;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             splashScreen = SplashScreen.installSplashScreen(this);
@@ -91,6 +90,7 @@ public class MainActivity extends AppCompatActivity {
         fabMain = findViewById(R.id.fabMain);
         messageButton = findViewById(R.id.messageButton);
         orderHistoryButton = findViewById(R.id.orderHistoryButton);
+        accountButton = findViewById(R.id.accountButton);
 
 
         orderHistoryButton.setOnClickListener(v -> {
@@ -100,6 +100,11 @@ public class MainActivity extends AppCompatActivity {
 
         messageButton.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, MessagesActivity.class);
+            startActivity(intent);
+        });
+
+        accountButton.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, AccountActivity.class);
             startActivity(intent);
         });
 
@@ -267,10 +272,12 @@ public class MainActivity extends AppCompatActivity {
         if (isFabOpen) {
             hideButton(orderHistoryButton);
             hideButton(messageButton);
+            hideButton(accountButton);
             isFabOpen = false;
         } else {
             showButton(messageButton);
             showButton(orderHistoryButton);
+            showButton(accountButton);
             isFabOpen = true;
         }
     }
@@ -301,6 +308,7 @@ public class MainActivity extends AppCompatActivity {
 
         hideButton(orderHistoryButton);
         hideButton(messageButton);
+        hideButton(accountButton);
         isFabOpen = false;
 
     }
