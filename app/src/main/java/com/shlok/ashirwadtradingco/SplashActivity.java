@@ -1,7 +1,13 @@
 package com.shlok.ashirwadtradingco;
 
 import android.animation.*;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.view.animation.LinearInterpolator;
 import android.widget.ImageView;
@@ -12,19 +18,39 @@ public class SplashActivity extends AppCompatActivity {
 
     private LinearLayout line1, line2, line3, line4;
     private View logo, tagline, madeInIndia;
+    private BroadcastReceiver catalogLoadedReceiver;
+    private boolean animationsComplete = false;
+    private boolean catalogLoaded = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_splash);
 
+        catalogLoadedReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                Log.d("SplashActivity", "Broadcast received: Catalog loaded");
+                catalogLoaded = true;
+                checkIfCanFinish();
+            }
+        };
+
+        IntentFilter filter = new IntentFilter("CATALOG_LOADED");
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(catalogLoadedReceiver, filter, Context.RECEIVER_EXPORTED);
+        } else {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                registerReceiver(catalogLoadedReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+            }
+        }
+
+        Log.d("SplashActivity", "BroadcastReceiver registered for CATALOG_LOADED");
+
         line1 = findViewById(R.id.line1);
         line2 = findViewById(R.id.line2);
         line3 = findViewById(R.id.line3);
         line4 = findViewById(R.id.line4);
-//        logo = findViewById(R.id.logo);
-//        tagline = findViewById(R.id.tagline);
-//        madeInIndia = findViewById(R.id.madeInIndia);
 
         animateLines(line1, true);
         animateLines(line2, false);
@@ -43,78 +69,69 @@ public class SplashActivity extends AppCompatActivity {
         line.post(() -> {
             int originalCount = line.getChildCount();
 
-            // Duplicate children to create buffer
-            for (int i = 0; i < originalCount; i++) {
-                ImageView original = (ImageView) line.getChildAt(i);
+            // Duplicate children 2x to create buffer for smooth infinite scroll
+            for (int i = 0; i < originalCount * 2; i++) {
+                ImageView original = (ImageView) line.getChildAt(i % originalCount);
                 ImageView clone = new ImageView(this);
                 clone.setImageDrawable(original.getDrawable());
                 clone.setScaleType(original.getScaleType());
 
-                // Create layout params with margins
+                LinearLayout.LayoutParams originalParams = (LinearLayout.LayoutParams) original.getLayoutParams();
                 LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
-                        original.getLayoutParams().height
+                        original.getHeight() > 0 ? original.getHeight() : originalParams.height
                 );
-
-                // Get original margins and apply to clone
-                LinearLayout.LayoutParams originalParams = (LinearLayout.LayoutParams) original.getLayoutParams();
-                params.setMargins(
-                        originalParams.leftMargin,
-                        originalParams.topMargin,
-                        originalParams.rightMargin,
-                        originalParams.bottomMargin
-                );
-
+                params.setMargins(originalParams.leftMargin, originalParams.topMargin,
+                        originalParams.rightMargin, originalParams.bottomMargin);
                 clone.setLayoutParams(params);
                 line.addView(clone);
             }
 
             line.postDelayed(() -> {
-                // Calculate height of FIRST image only
                 int firstImageHeight = line.getChildAt(0).getHeight();
+                int totalHeight = firstImageHeight * line.getChildCount();
 
-                // Start animation from offset position
+                // For reverse (downward), start from negative position
                 if (reverse) {
                     line.setTranslationY(-firstImageHeight);
                 }
 
-                // Animation moves exactly one image height at a time
-                float startY = reverse ? -firstImageHeight : 0f;
-                float endY = reverse ? 0f : -firstImageHeight;
-
-                ValueAnimator animator = ValueAnimator.ofFloat(startY, endY);
-                animator.setDuration(2000); // Speed per image
+                ValueAnimator animator = ValueAnimator.ofFloat(0f, reverse ? totalHeight : -totalHeight);
+                animator.setDuration(line.getChildCount() * 2000);
                 animator.setInterpolator(new LinearInterpolator());
                 animator.setRepeatCount(ValueAnimator.INFINITE);
+
                 animator.addUpdateListener(animation -> {
                     float value = (float) animation.getAnimatedValue();
-                    line.setTranslationY(value);
-                });
-                animator.addListener(new AnimatorListenerAdapter() {
-                    @Override
-                    public void onAnimationRepeat(Animator animation) {
-                        if (reverse) {
-                            // For reverse (downward): move last child to start
-                            View lastChild = line.getChildAt(line.getChildCount() - 1);
+
+                    if (reverse) {
+                        line.setTranslationY(value - firstImageHeight);
+
+                        if (value >= firstImageHeight) {
+                            View last = line.getChildAt(line.getChildCount() - 1);
                             line.removeViewAt(line.getChildCount() - 1);
-                            line.addView(lastChild, 0);
-                            line.setTranslationY(-firstImageHeight);
-                        } else {
-                            // For normal (upward): move first child to end
-                            View firstChild = line.getChildAt(0);
+                            line.addView(last, 0);
+                            animation.setCurrentPlayTime(0);
+                        }
+                    } else {
+                        line.setTranslationY(value);
+
+                        if (value <= -firstImageHeight) {
+                            View first = line.getChildAt(0);
                             line.removeViewAt(0);
-                            line.addView(firstChild);
-                            line.setTranslationY(0);
+                            line.addView(first);
+                            animation.setCurrentPlayTime(0);
                         }
                     }
                 });
+
                 animator.start();
             }, 100);
         });
     }
 
     private void animateLogo() {
-        logo.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(700).withEndAction(() -> {
+        logo.animate().alpha(1f).setDuration(700).withEndAction(() -> {
             animateTagline();
         }).start();
     }
@@ -141,6 +158,33 @@ public class SplashActivity extends AppCompatActivity {
     }
 
     private void animateMadeInIndia() {
-        madeInIndia.animate().alpha(1f).setDuration(600).start();
+        madeInIndia.animate().alpha(1f).setDuration(600).withEndAction(() -> {
+            Log.d("SplashActivity", "All animations complete");
+            animationsComplete = true;
+            checkIfCanFinish();
+        }).start();
+    }
+
+    private void checkIfCanFinish() {
+        Log.d("SplashActivity", "Checking if can finish - Animations: " + animationsComplete + ", Catalog: " + catalogLoaded);
+        if (animationsComplete && catalogLoaded) {
+            Log.d("SplashActivity", "Both conditions met - finishing activity");
+            finish();
+        } else if (animationsComplete && !catalogLoaded) {
+            Log.d("SplashActivity", "Animations done but waiting for catalog...");
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        Log.d("SplashActivity", "onDestroy called - unregistering receiver");
+        if (catalogLoadedReceiver != null) {
+            try {
+                unregisterReceiver(catalogLoadedReceiver);
+            } catch (Exception e) {
+                Log.e("SplashActivity", "Error unregistering receiver", e);
+            }
+        }
     }
 }

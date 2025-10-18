@@ -54,20 +54,9 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        SplashScreen splashScreen = null;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            splashScreen = SplashScreen.installSplashScreen(this);
-        }
-
-        Intent splashIntent = new Intent(MainActivity.this, SplashActivity.class);
-        startActivity(splashIntent);
 
         super.onCreate(savedInstanceState);
         Log.d(TAG, "onCreate started");
-
-        if (splashScreen != null) {
-            splashScreen.setKeepOnScreenCondition(() -> !isCatalogLoaded);
-        }
 
         setContentView(R.layout.activity_main);
 
@@ -95,7 +84,6 @@ public class MainActivity extends AppCompatActivity {
         orderHistoryButton = findViewById(R.id.orderHistoryButton);
         accountButton = findViewById(R.id.accountButton);
 
-
         orderHistoryButton.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, OrderHistoryActivity.class);
             startActivity(intent);
@@ -118,6 +106,11 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
+        // Show your custom splash screen with FLAG_ACTIVITY_NO_ANIMATION to prevent flicker
+        Intent splashIntent = new Intent(MainActivity.this, SplashActivity.class);
+        splashIntent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
+        startActivity(splashIntent);
+
         recyclerView.setVisibility(View.GONE);
 
         String catalogUrl = "https://raw.githubusercontent.com/Shlok-Gumber/Ashirwad_Catalog/master/catalog.json";
@@ -136,6 +129,10 @@ public class MainActivity extends AppCompatActivity {
                 runOnUiThread(() -> {
                     Toast.makeText(MainActivity.this, "Failed to load catalog", Toast.LENGTH_SHORT).show();
                     isCatalogLoaded = true;
+                    // Send broadcast that catalog loading is done (even if failed)
+                    Intent catalogIntent = new Intent("CATALOG_LOADED");
+                    sendBroadcast(catalogIntent);
+                    Log.d(TAG, "Broadcast sent: CATALOG_LOADED (failure)");
                 });
             }
 
@@ -213,12 +210,21 @@ public class MainActivity extends AppCompatActivity {
                         });
 
                         isCatalogLoaded = true;
+
+                        // Send broadcast that catalog is loaded
+                        Intent catalogIntent = new Intent("CATALOG_LOADED");
+                        sendBroadcast(catalogIntent);
+                        Log.d(TAG, "Broadcast sent: CATALOG_LOADED (success)");
                     });
                 } else {
                     Log.e(TAG, "Catalog download failed. Response code: " + response.code());
                     runOnUiThread(() -> {
                         Toast.makeText(MainActivity.this, "Error: " + response.code(), Toast.LENGTH_SHORT).show();
-                        isCatalogLoaded = true; // ✅ dismiss splash on error
+                        isCatalogLoaded = true;
+
+                        Intent catalogIntent = new Intent("CATALOG_LOADED");
+                        sendBroadcast(catalogIntent);
+                        Log.d(TAG, "Broadcast sent: CATALOG_LOADED (error)");
                     });
                 }
             }
