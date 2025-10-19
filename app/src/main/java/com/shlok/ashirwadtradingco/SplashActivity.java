@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
@@ -61,7 +62,6 @@ public class SplashActivity extends AppCompatActivity {
         tagline = findViewById(R.id.tagline);
         madeInIndia = findViewById(R.id.madeInIndia);
 
-        // Start logo animation after 1 second
         logo.postDelayed(this::animateLogo, 1000);
     }
 
@@ -159,9 +159,24 @@ public class SplashActivity extends AppCompatActivity {
 
     private void animateMadeInIndia() {
         madeInIndia.animate().alpha(1f).setDuration(600).withEndAction(() -> {
-            Log.d("SplashActivity", "All animations complete");
-            animationsComplete = true;
-            checkIfCanFinish();
+            Log.d("SplashActivity", "MAKE IN INDIA logo shown — waiting 2 seconds...");
+            madeInIndia.postDelayed(() -> {
+                Log.d("SplashActivity", "All animations complete after delay");
+
+                SharedPreferences prefs = getSharedPreferences("UserProfile", MODE_PRIVATE);
+                boolean isProfileComplete = prefs.getBoolean("isProfileComplete", false);
+
+                Intent intent;
+                if (!isProfileComplete) {
+                    intent = new Intent(this, ProfileSetupActivity.class);
+                } else {
+                    intent = new Intent(this, MainActivity.class);
+                }
+
+                startActivity(intent);
+                finish();
+
+            }, 2000);
         }).start();
     }
 

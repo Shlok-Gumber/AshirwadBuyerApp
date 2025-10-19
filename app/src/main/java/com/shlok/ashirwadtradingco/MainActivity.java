@@ -25,7 +25,6 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import androidx.core.splashscreen.SplashScreen;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
@@ -59,16 +58,6 @@ public class MainActivity extends AppCompatActivity {
         Log.d(TAG, "onCreate started");
 
         setContentView(R.layout.activity_main);
-
-        SharedPreferences prefs = getSharedPreferences("UserProfile", MODE_PRIVATE);
-        boolean isProfileComplete = prefs.getBoolean("isProfileComplete", false);
-
-        if (!isProfileComplete) {
-            Intent intent = new Intent(this, ProfileSetupActivity.class);
-            startActivity(intent);
-            finish();
-            return;
-        }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
@@ -105,11 +94,6 @@ public class MainActivity extends AppCompatActivity {
             showNoInternetDialog();
             return;
         }
-
-        // Show your custom splash screen with FLAG_ACTIVITY_NO_ANIMATION to prevent flicker
-        Intent splashIntent = new Intent(MainActivity.this, SplashActivity.class);
-        splashIntent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
-        startActivity(splashIntent);
 
         recyclerView.setVisibility(View.GONE);
 
