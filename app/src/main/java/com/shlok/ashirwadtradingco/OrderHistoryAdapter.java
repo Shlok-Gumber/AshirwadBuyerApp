@@ -39,7 +39,23 @@ public class OrderHistoryAdapter extends RecyclerView.Adapter<OrderHistoryAdapte
 
         double total = 0;
         for (Product p : order.getProducts()) {
-            total += p.getPrice() * p.getQuantity();
+            String unit = p.getUnit();
+
+            switch (unit) {
+
+                case "Pcs":
+                    total = p.getPriceforPcs() * p.getQuantity();
+                    break;
+                case "Dz":
+                    total = p.getPriceforDz() * p.getQuantity();
+                    break;
+                case "Bags":
+                    total = p.getPriceforBags() * p.getQuantity();
+                    break;
+                case "Cr":
+                    total = p.getPriceforCr() * p.getQuantity();
+                    break;
+            }
         }
         holder.text2.setText("Total: ₹" + total);
 
@@ -52,9 +68,29 @@ public class OrderHistoryAdapter extends RecyclerView.Adapter<OrderHistoryAdapte
 
         StringBuilder message = new StringBuilder();
         for (Product p : order.getProducts()) {
+
+            int price = 0;
+            String unit = p.getUnit();
+
+            switch (unit) {
+
+                case "Pcs":
+                    price = p.getPriceforPcs();
+                    break;
+                case "Dz":
+                    price = p.getPriceforDz();
+                    break;
+                case "Bags":
+                    price = p.getPriceforBags();
+                    break;
+                case "Cr":
+                    price = p.getPriceforCr();
+                    break;
+            }
+
             message.append(p.getName())
                     .append(" | Qty: ").append(p.getQuantity())
-                    .append(" | Price: ₹").append(p.getPrice())
+                    .append(" | Price: ").append(price)
                     .append("\n");
         }
 

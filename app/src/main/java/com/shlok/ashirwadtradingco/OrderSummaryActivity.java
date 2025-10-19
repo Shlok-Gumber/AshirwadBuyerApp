@@ -93,8 +93,25 @@ public class OrderSummaryActivity extends AppCompatActivity {
                 qty.setPadding(0, 8, 0, 0); // 👈 little space on top
                 textContainer.addView(qty);
 
-                // Price × Quantity
-                double total = p.getPrice() * p.getQuantity();
+                int total = 0;
+                String unit = p.getUnit();
+
+                switch (unit) {
+
+                    case "Pcs":
+                        total = p.getPriceforPcs() * p.getQuantity();
+                        break;
+                    case "Dz":
+                        total = p.getPriceforDz() * p.getQuantity();
+                        break;
+                    case "Bags":
+                        total = p.getPriceforBags() * p.getQuantity();
+                        break;
+                    case "Cr":
+                        total = p.getPriceforCr() * p.getQuantity();
+                        break;
+                }
+
                 TextView price = new TextView(this);
                 price.setText("Price : ₹" + total);
                 price.setTextColor(Color.LTGRAY);

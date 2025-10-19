@@ -113,7 +113,6 @@ public class MainActivity extends AppCompatActivity {
                 runOnUiThread(() -> {
                     Toast.makeText(MainActivity.this, "Failed to load catalog", Toast.LENGTH_SHORT).show();
                     isCatalogLoaded = true;
-                    // Send broadcast that catalog loading is done (even if failed)
                     Intent catalogIntent = new Intent("CATALOG_LOADED");
                     sendBroadcast(catalogIntent);
                     Log.d(TAG, "Broadcast sent: CATALOG_LOADED (failure)");
@@ -137,9 +136,15 @@ public class MainActivity extends AppCompatActivity {
 
                     for (Product p : productList) {
                         if (isLocal) {
-                            p.setPrice(p.getPriceLocal());
+                            p.setPriceforPcs(p.getPriceLocalforPcs());
+                            p.setPriceforDz(p.getPriceLocalforDz());
+                            p.setPriceforBags(p.getPriceLocalforBags());
+                            p.setPriceforCr(p.getPriceLocalforCr());
                         } else {
-                            p.setPrice(p.getPriceNonLocal());
+                            p.setPriceforPcs(p.getPriceNonLocalforPcs());
+                            p.setPriceforDz(p.getPriceNonLocalforDz());
+                            p.setPriceforBags(p.getPriceNonLocalforBags());
+                            p.setPriceforCr(p.getPriceNonLocalforCr());
                         }
                     }
 

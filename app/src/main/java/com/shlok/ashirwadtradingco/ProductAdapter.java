@@ -75,7 +75,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
                 .into(holder.imageView);
 
         holder.nameText.setText(product.getName());
-        holder.priceText.setText("₹" + product.getPrice());
+        holder.priceText.setText("Click to Know More");
 
         holder.select.setOnCheckedChangeListener(null);
         holder.select.setChecked(selectedPositions.contains(holder.getAdapterPosition()));
@@ -135,7 +135,12 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
         TextView desc = dialogView.findViewById(R.id.productDescription);
 
         name.setText(product.getName());
-        price.setText("₹" + product.getPrice());
+
+        price.setText("Pcs: " + " ₹ " + product.getPriceforPcs() + "\n"
+                + "Dz: " + " ₹ " + product.getPriceforDz() + "\n"
+                + "Bags: " + " ₹ " + product.getPriceforBags() + "\n"
+                + "Cr: " + " ₹ " + product.getPriceforCr());
+
         desc.setText(product.getDescription());
 
         ImageSliderAdapter sliderAdapter = new ImageSliderAdapter(context, product.getImages());
@@ -189,7 +194,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
 
         Glide.with(context).load(product.getImages().get(0)).into(imageView);
         nameText.setText(product.getName());
-        priceText.setText("₹" + product.getPrice());
+        priceText.setText("₹" + product.getPriceforPcs());
 
         int qty = product.getQuantity() > 0 ? product.getQuantity() : 1;
         quantityText.setText(String.valueOf(qty));
@@ -207,6 +212,24 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
             @Override
             public void onItemSelected(android.widget.AdapterView<?> parent, View view, int pos, long id) {
                 product.setUnit(units[pos]);
+                String unit = units[pos];
+
+                switch (unit) {
+
+                    case "Pcs":
+                        priceText.setText("₹" + product.getPriceforPcs());
+                        break;
+                    case "Dz":
+                        priceText.setText("₹" + product.getPriceforDz());
+                        break;
+                    case "Bags":
+                        priceText.setText("₹" + product.getPriceforBags());
+                        break;
+                    case "Cr":
+                        priceText.setText("₹" + product.getPriceforCr());
+                        break;
+                }
+
                 if (view instanceof TextView) {
                     ((TextView) view).setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
                 }
