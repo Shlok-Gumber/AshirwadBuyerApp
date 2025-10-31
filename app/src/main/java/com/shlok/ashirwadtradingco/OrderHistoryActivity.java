@@ -2,6 +2,7 @@ package com.shlok.ashirwadtradingco;
 
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.util.Log;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -38,13 +39,20 @@ public class OrderHistoryActivity extends AppCompatActivity {
 
         Gson gson = new Gson();
         for (Map.Entry<String, ?> entry : allOrders.entrySet()) {
-            String timestamp = entry.getKey();
-            String orderJson = (String) entry.getValue();
+            String key = entry.getKey();
 
-            Type listType = new TypeToken<List<Product>>() {}.getType();
-            List<Product> products = gson.fromJson(orderJson, listType);
+            // ✅ Skip any key that isn't a valid timestamp (e.g., "OrderHistoryData")
+            try {
+                long timestamp = Long.parseLong(key);
+                String orderJson = (String) entry.getValue();
 
-            orderList.add(new OrderHistoryItem(Long.parseLong(timestamp), products));
+                Type listType = new TypeToken<List<Product>>() {}.getType();
+                List<Product> products = gson.fromJson(orderJson, listType);
+
+                orderList.add(new OrderHistoryItem(timestamp, products));
+            } catch (NumberFormatException e) {
+                Log.w("OrderHistory", "Skipping non-timestamp key: " + key);
+            }
         }
 
         adapter = new OrderHistoryAdapter(orderList, this);

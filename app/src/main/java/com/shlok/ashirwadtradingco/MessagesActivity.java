@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
@@ -20,17 +19,21 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.messaging.FirebaseMessaging;
 
-import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public class MessagesActivity extends AppCompatActivity {
 
@@ -107,10 +110,11 @@ public class MessagesActivity extends AppCompatActivity {
         SimpleDateFormat time = new SimpleDateFormat("dd/MM/yyyy hh:mm a", Locale.getDefault());
         String finalTime = time.format(new Date(timestamp));
 
-        String newEntry = "You: " + msg + " (" + finalTime + ")";
-        String updatedMessages = oldMessages.isEmpty() ? newEntry : oldMessages + "\n" + newEntry + "\n";
+        String newEntry = "You: " + msg + " (" + finalTime + ")" + "\n";
+        String updatedMessages = oldMessages.isEmpty() ? newEntry : oldMessages + "\n" + newEntry;
 
         prefs.edit().putString(MESSAGES_KEY, updatedMessages).apply();
+        saveMessageToFirestore(newEntry);
     }
 
     // 🔹 When adding new message immediately
@@ -230,6 +234,46 @@ public class MessagesActivity extends AppCompatActivity {
                 Toast.makeText(this, "Permission denied. Cannot make calls.", Toast.LENGTH_SHORT).show();
             }
         }
+    }
+
+    private void saveMessageToFirestore(String msg) {
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+
+        SharedPreferences prefs = getSharedPreferences("UserProfile", MODE_PRIVATE);
+        String contactInfo = prefs.getString("contactInfo", null);
+
+        if (contactInfo == null || contactInfo.isEmpty()) {
+            Log.e("MessagesOrder", "No contact info found, cannot save order!");
+            return;
+        }
+
+        String docId = contactInfo;
+
+        db.collection("Users").document(docId)
+                .get()
+                .addOnSuccessListener(documentSnapshot -> {
+                    String messageList = "";
+
+                    if (documentSnapshot.exists()) {
+                        String existingMessages = documentSnapshot.getString("MessagesData");
+                        if (existingMessages != null) {
+                            messageList = existingMessages;
+                        }
+                    }
+
+                    messageList += msg;
+
+                    Map<String, Object> payload = new HashMap<>();
+                    payload.put("MessagesData", messageList);
+
+                    db.collection("Users").document(docId)
+                            .set(payload, SetOptions.merge())
+                            .addOnSuccessListener(aVoid ->
+                                    Log.d("FirestoreOrder", "Order added successfully for user: " + docId))
+                            .addOnFailureListener(e ->
+                                    Log.e("FirestoreOrder", "Failed to add order", e));
+                })
+                .addOnFailureListener(e -> Log.e("FirestoreOrder", "Failed to fetch user document", e));
     }
 
 }

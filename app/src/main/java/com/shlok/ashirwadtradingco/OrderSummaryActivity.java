@@ -23,6 +23,7 @@ import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.Volley;
 import com.bumptech.glide.Glide;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.messaging.FirebaseMessaging;
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.gson.Gson;
@@ -31,6 +32,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -233,12 +235,61 @@ public class OrderSummaryActivity extends AppCompatActivity {
         Gson gson = new Gson();
         String orderJson = gson.toJson(products);
 
+        // Save locally (unchanged)
         SharedPreferences prefs = getSharedPreferences("order_history", MODE_PRIVATE);
         SharedPreferences.Editor editor = prefs.edit();
         editor.putString(String.valueOf(timestamp), orderJson);
         editor.apply();
 
         Log.d("OrderHistory", "Order saved locally with timestamp: " + timestamp);
+
+        // Save same data into Firestore under Users/{phone}.OrderHasToData
+        saveOrderToFirestore(products);
+    }
+
+    private void saveOrderToFirestore(List<Product> products) {
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+
+        SharedPreferences prefs = getSharedPreferences("UserProfile", MODE_PRIVATE);
+        String contactInfo = prefs.getString("contactInfo", null);
+
+        if (contactInfo == null || contactInfo.isEmpty()) {
+            Log.e("FirestoreOrder", "No contact info found, cannot save order!");
+            return;
+        }
+
+        long timestamp = System.currentTimeMillis();
+        Gson gson = new Gson();
+        String orderJson = gson.toJson(products);
+
+        db.collection("Users").document(contactInfo)
+                .get()
+                .addOnSuccessListener(documentSnapshot -> {
+                    Map<String, Object> allOrders = new HashMap<>();
+
+                    if (documentSnapshot.exists()) {
+                        // Try to get existing map
+                        Map<String, Object> existing = (Map<String, Object>) documentSnapshot.get("OrderHistoryData");
+                        if (existing != null) {
+                            allOrders.putAll(existing);
+                        }
+                    }
+
+                    allOrders.put(String.valueOf(timestamp), orderJson);
+
+                    Map<String, Object> payload = new HashMap<>();
+                    payload.put("OrderHistoryData", allOrders);
+
+                    db.collection("Users").document(contactInfo)
+                            .set(payload, SetOptions.merge())
+                            .addOnSuccessListener(aVoid -> {
+                                Log.d("FirestoreOrder", "✅ Order added successfully for user: " + contactInfo);
+                            })
+                            .addOnFailureListener(e -> {
+                                Log.e("FirestoreOrder", "❌ Failed to add order", e);
+                            });
+                })
+                .addOnFailureListener(e -> Log.e("FirestoreOrder", "❌ Failed to fetch user document", e));
     }
 
 }
